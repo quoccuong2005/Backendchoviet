@@ -1,0 +1,56 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
+import * as Joi from 'joi';
+
+import databaseConfig from './config/database.config';
+import mongoConfig from './config/mongo.config';
+import redisConfig from './config/redis.config';
+import jwtConfig from './config/jwt.config';
+
+import { MysqlModule } from './core/database/mysql.module';
+import { MongoModule } from './core/database/mongo.module';
+import { RedisModule } from './core/database/redis.module';
+
+import { UsersModule } from './features/users/users.module';
+import { AuthModule } from './features/auth/auth.module';
+
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [databaseConfig, mongoConfig, redisConfig, jwtConfig],
+      validationSchema: Joi.object({
+        NODE_ENV: Joi.string()
+          .valid('development', 'staging', 'production')
+          .default('development'),
+        PORT: Joi.number().default(3000),
+        DB_HOST: Joi.string().required(),
+        DB_PORT: Joi.number().default(3306),
+        DB_USERNAME: Joi.string().required(),
+        DB_PASSWORD: Joi.string().allow('').required(),
+        DB_DATABASE: Joi.string().required(),
+        MONGO_URI: Joi.string().required(),
+        REDIS_HOST: Joi.string().required(),
+        REDIS_PORT: Joi.number().default(6379),
+        JWT_SECRET: Joi.string().required(),
+        JWT_EXPIRES_IN: Joi.string().default('7d'),
+      }),
+    }),
+    EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
+    MysqlModule,
+    MongoModule,
+    RedisModule,
+    UsersModule,
+    AuthModule,
+    // Feature modules — add here as you scaffold with /be-crud
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
