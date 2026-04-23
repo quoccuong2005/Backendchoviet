@@ -15,7 +15,7 @@ export class UpdateUserDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsDateString()
-  dob?: string;
+  dob?: Date;
 
   @ApiPropertyOptional()
   @IsOptional()

@@ -2,7 +2,7 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
 import { hashPassword } from '@/shared/utils/hash.util';
 import { User } from './entities/user.entity';
-import { UsersRepositoryInterface } from './interfaces/users.repository.interface';
+import type { UsersRepositoryInterface } from './interfaces/users.repository.interface';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
