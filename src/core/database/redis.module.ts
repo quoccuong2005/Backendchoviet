@@ -17,6 +17,7 @@ export { REDIS_CLIENT };
         new Redis({
           host: config.get<string>('redis.host'),
           port: config.get<number>('redis.port'),
+          password: config.get<string>('redis.password'),
         }),
     },
     CacheService,

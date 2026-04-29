@@ -36,6 +36,7 @@ import { AppService } from './app.service';
         DB_DATABASE: Joi.string().required(),
         MONGO_URI: Joi.string().required(),
         REDIS_HOST: Joi.string().required(),
+        REDIS_PASSWORD: Joi.string().allow('').required(),
         REDIS_PORT: Joi.number().default(6379),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
