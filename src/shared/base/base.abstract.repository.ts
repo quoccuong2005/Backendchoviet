@@ -2,6 +2,16 @@ import { DeepPartial, FindOptionsWhere, Repository } from 'typeorm';
 import { BaseEntity } from './base.entity';
 import { BaseRepositoryInterface, FindAllResponse } from './base.interface.repository';
 
+/**
+ * @class BaseRepositoryAbstract<T>
+ * @description
+ * kế thừa interface repository, implement các phương thức cơ bản
+ * sau đổi DB viết lại logic ở đây từ nosql -> sql 
+ * Abstract = không thể new BaseRepositoryAbstract() trực tiếp, phải qua subclass
+ * @template T - chính là class User , table User
+ * @implements BaseRepositoryInterface<T>
+ * @property {Repository<T>} repository - TypeORM repository instance
+ */
 export abstract class BaseRepositoryAbstract<T extends BaseEntity>
   implements BaseRepositoryInterface<T>
 {

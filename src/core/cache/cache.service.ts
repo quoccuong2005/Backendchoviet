@@ -4,8 +4,16 @@ import { REDIS_CLIENT } from '../database/redis.constants';
 
 @Injectable()
 export class CacheService {
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) { }
 
+  /**
+   * @description
+   * Get a value from the cache by key
+   * 
+   * @param key The key to get
+   * 
+   * @returns The value from the cache or null if not found
+   */
   async get(key: string): Promise<string | null> {
     return this.redis.get(key);
   }

@@ -7,8 +7,8 @@ import { UsersRepositoryInterface } from './interfaces/users.repository.interfac
 
 @Injectable()
 export class UsersRepository
-  extends BaseRepositoryAbstract<User>
-  implements UsersRepositoryInterface
+  extends BaseRepositoryAbstract<User> // kế thừa các cài đặt cơ bản của crud interface
+  implements UsersRepositoryInterface // vết logic riêng của user repository
 {
   constructor(
     @InjectRepository(User)

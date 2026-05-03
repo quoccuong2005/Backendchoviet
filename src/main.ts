@@ -22,7 +22,7 @@ async function bootstrap() {
 
   const reflector = app.get(Reflector);
   app.useGlobalInterceptors(
-    new ResponseTransformInterceptor(),
+    new ResponseTransformInterceptor(reflector),
     new ClassSerializerInterceptor(reflector),
   );
 

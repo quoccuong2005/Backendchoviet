@@ -25,6 +25,7 @@ export const REDIS_KEYS = {
   RATE_LIMIT: (ip: string, endpoint: string) => `rate_limit:${ip}:${endpoint}`,
 
   // Session
+  SESSION: (sessionId: string) => `session:${sessionId}`,
   USER_SESSION: (userId: number) => `session:user:${userId}`,
 } as const;
 
@@ -37,5 +38,6 @@ export const REDIS_TTL = {
   VOUCHER_LOCK: 30,                      // 30 seconds (atomic lock)
   ORDER_LOCK: 60,                        // 60 seconds
   RATE_LIMIT: 60,                        // 1 minute
-  USER_SESSION: 24 * 60 * 60,           // 1 day
+  SESSION: 7 * 24 * 60 * 60,            // 7 days (sliding)
+  USER_SESSION: 7 * 24 * 60 * 60,       // 7 days (sliding)
 } as const;
