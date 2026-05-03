@@ -41,7 +41,7 @@ jobs:
     name:  Deploy to VPS
     runs-on: ubuntu-latest
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/test'
 
     steps:
       - name: Deploy via SSH
@@ -57,7 +57,7 @@ jobs:
             echo "Chuyển đến thư mục app..."
             cd ${{ secrets.VPS_APP_PATH }}
 
-            echo "Pull code mới nhất từ main..."
+            echo "Pull code mới nhất từ branch test..."
             git pull origin test
 
             echo "Cài dependencies..."
