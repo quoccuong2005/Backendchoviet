@@ -3,7 +3,7 @@ name: CI/CD — Deploy to VPS
 on: 
   push:
     branches: 
-      - test
+      - main
   workflow_dispatch:
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
     name:  Deploy to VPS
     runs-on: ubuntu-latest
     needs: test
-    if: github.ref == 'refs/heads/test'
+    if: github.ref == 'refs/heads/main'
 
     steps:
       - name: Deploy via SSH
@@ -64,8 +64,8 @@ jobs:
             echo "Chuyển đến thư mục app..."
             cd ${{ secrets.VPS_APP_PATH }}
 
-            echo "Pull code mới nhất từ branch test..."
-            git pull https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git test
+            echo "Pull code mới nhất từ branch main..."
+            git pull https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git main
 
             echo "Cài dependencies..."
             npm ci --production=false
