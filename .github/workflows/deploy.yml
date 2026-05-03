@@ -1,6 +1,6 @@
 name: CI/CD — Deploy to VPS
 
-on:
+on: 
   push:
     branches: 
       - test
@@ -46,11 +46,14 @@ jobs:
     steps:
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
+          envs: GH_TOKEN
           script: |
             set -e
 
@@ -58,7 +61,7 @@ jobs:
             cd ${{ secrets.VPS_APP_PATH }}
 
             echo "Pull code mới nhất từ branch test..."
-            git pull origin test
+            git pull https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git test
 
             echo "Cài dependencies..."
             npm ci --production=false
