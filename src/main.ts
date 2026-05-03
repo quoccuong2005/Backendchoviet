@@ -41,4 +41,7 @@ async function bootstrap() {
   console.log(`Application running on http://localhost:${port}`);
   console.log(`Swagger docs: http://localhost:${port}/api`);
 }
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('Error starting application:', err);
+  process.exit(1);
+});
