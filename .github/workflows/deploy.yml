@@ -58,7 +58,7 @@ jobs:
             cd ${{ secrets.VPS_APP_PATH }}
 
             echo "Pull code mới nhất từ main..."
-            git pull origin main
+            git pull origin test
 
             echo "Cài dependencies..."
             npm ci --production=false
