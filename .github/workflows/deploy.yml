@@ -2,7 +2,7 @@ name: CI/CD — Deploy to VPS
 
 on:
   push:
-    branches:
+    branches: 
       - test
   workflow_dispatch:
 
