@@ -1,26 +1,14 @@
-import { IsDateString, IsOptional, IsString } from 'class-validator';
+import { PartialType } from '@nestjs/mapped-types';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
-export class UpdateUserDto {
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  name?: string;
+import { CreateUserDto } from './create-user.dto';
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  gender?: string;
-
+export class UpdateUserDto extends PartialType(CreateUserDto) {
   @ApiPropertyOptional()
   @IsOptional()
   @IsDateString()
   dob?: Date;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  phone?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
