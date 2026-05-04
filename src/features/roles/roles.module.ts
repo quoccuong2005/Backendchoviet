@@ -6,15 +6,18 @@ import { RolesRepository } from './roles.repository';
 import { RolesService } from './roles.service';
 import { RolesController } from './roles.controller';
 import { PermissionsModule } from '@/features/permissions/permissions.module';
-import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
+import { PermissionGuard } from '@/shared/guards/permission.guard';
+import { AdminsModule } from '@/features/admins/admins.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Role, Permission]), PermissionsModule],
+  imports: [TypeOrmModule.forFeature([Role, Permission]), PermissionsModule, AdminsModule],
   controllers: [RolesController],
   providers: [
     RolesService,
     { provide: 'RolesRepositoryInterface', useClass: RolesRepository },
-    SessionAuthGuard,
+    AdminSessionAuthGuard,
+    PermissionGuard,
   ],
   exports: [RolesService],
 })

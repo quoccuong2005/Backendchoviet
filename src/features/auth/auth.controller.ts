@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
+import { UserSessionAuthGuard } from '@/shared/guards/user-session-auth.guard';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { Public } from '@/shared/decorators/public.decorator';
 import { ResponseMessage } from '@/shared/decorators/customize';
@@ -70,7 +72,7 @@ export class AuthController {
     description: 'Admin session ID (admin_xxx)',
     required: true,
   })
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Get('admin/me')
   adminMe(@CurrentUser() admin: Record<string, unknown>) {
     return admin;
@@ -104,7 +106,7 @@ export class AuthController {
     description: 'Session ID',
     required: true,
   })
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(UserSessionAuthGuard)
   @Get('me')
   me(@CurrentUser() user: Record<string, unknown>) {
     return user;
