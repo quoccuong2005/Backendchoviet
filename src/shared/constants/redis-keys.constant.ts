@@ -29,6 +29,7 @@ export const REDIS_KEYS = {
   // Session
   SESSION: (sessionId: string) => `session:${sessionId}`,
   USER_SESSION: (userId: number) => `session:user:${userId}`,
+  ADMIN_SESSION: (adminId: number) => `session:admin:${adminId}`,
 } as const;
 
 export const REDIS_TTL = {

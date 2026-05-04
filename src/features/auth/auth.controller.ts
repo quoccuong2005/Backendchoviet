@@ -15,7 +15,9 @@ import { Public } from '@/shared/decorators/public.decorator';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
+import { RegisterAdminDto } from './dto/register-admin.dto';
 import { LoginDto } from './dto/login.dto';
+import { AdminLoginDto } from './dto/admin-login.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -42,6 +44,36 @@ export class AuthController {
   @Post('login')
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  @ApiOperation({ summary: 'Register a new admin account' })
+  @ResponseMessage('Admin registered successfully')
+  @Public()
+  @Post('admin/register')
+  registerAdmin(@Body() dto: RegisterAdminDto) {
+    return this.authService.registerAdmin(dto);
+  }
+
+  @ApiOperation({ summary: 'Admin login with email/username and password' })
+  @ResponseMessage('Admin login successful')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('admin/login')
+  loginAdmin(@Body() dto: AdminLoginDto) {
+    return this.authService.loginAdmin(dto);
+  }
+
+  @ApiOperation({ summary: 'Get current authenticated admin' })
+  @ResponseMessage('Admin retrieved successfully')
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Admin session ID (admin_xxx)',
+    required: true,
+  })
+  @UseGuards(SessionAuthGuard)
+  @Get('admin/me')
+  adminMe(@CurrentUser() admin: Record<string, unknown>) {
+    return admin;
   }
 
   // Decorator giải thích:
