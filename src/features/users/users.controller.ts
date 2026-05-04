@@ -22,7 +22,11 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 // @UseGuards: áp dụng SessionAuthGuard cho tất cả routes
 // @Controller: định nghĩa base path
 @ApiTags('Users')
-@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Session ID',
+  required: true,
+})
 @UseGuards(SessionAuthGuard)
 @Controller('users')
 export class UsersController {
@@ -48,7 +52,10 @@ export class UsersController {
   @ApiOperation({ summary: 'Update current user profile' })
   @ResponseMessage('Profile updated successfully')
   @Patch('me')
-  updateMyProfile(@CurrentUser() user: { id: number }, @Body() dto: UpdateUserDto) {
+  updateMyProfile(
+    @CurrentUser() user: { id: number },
+    @Body() dto: UpdateUserDto,
+  ) {
     return this.usersService.updateProfile(user.id, dto);
   }
 
@@ -60,6 +67,10 @@ export class UsersController {
     @CurrentUser() user: { id: number },
     @Body() dto: ChangePasswordDto,
   ) {
-    return this.usersService.changePassword(user.id, dto.current_password, dto.new_password);
+    return this.usersService.changePassword(
+      user.id,
+      dto.current_password,
+      dto.new_password,
+    );
   }
 }

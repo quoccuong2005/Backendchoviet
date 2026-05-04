@@ -1,13 +1,17 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { instanceToPlain } from 'class-transformer';
 import { comparePassword } from '@/shared/utils/hash.util';
 import { CacheService } from '@/core/cache/cache.service';
 import { REDIS_KEYS, REDIS_TTL } from '@/shared/constants/redis-keys.constant';
 import { UsersService } from '../users/users.service';
+import { AdminsService } from '../admins/admins.service';
 import { RegisterDto } from './dto/register.dto';
+import { RegisterAdminDto } from './dto/register-admin.dto';
 import { LoginDto } from './dto/login.dto';
+import { AdminLoginDto } from './dto/admin-login.dto';
 import { User } from '../users/entities/user.entity';
+import { Admin } from '../admins/entities/admin.entity';
 
 export interface SessionResponse {
   sessionId: string;
@@ -18,12 +22,16 @@ export interface SessionResponse {
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
+    private readonly adminsService: AdminsService,
     private readonly cacheService: CacheService,
   ) {}
 
-  // Delegate hoàn toàn cho UsersService để tuân thủ chain BaseService → BaseRepository
   async register(dto: RegisterDto): Promise<User> {
     return this.usersService.createUser(dto);
+  }
+
+  async registerAdmin(dto: RegisterAdminDto): Promise<Admin> {
+    return this.adminsService.createAdmin(dto);
   }
 
   async login(dto: LoginDto): Promise<SessionResponse> {
@@ -46,31 +54,59 @@ export class AuthService {
   }
 
   // Xóa session khỏi Redis — user-session vẫn giữ để các thiết bị khác còn dùng được
+  async loginAdmin(dto: AdminLoginDto): Promise<SessionResponse> {
+    const admin =
+      (await this.adminsService.findByEmail(dto.identifier)) ??
+      (await this.adminsService.findByUsername(dto.identifier));
+
+    if (!admin || !admin.password) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    const isMatch = await comparePassword(dto.password, admin.password);
+    if (!isMatch) throw new UnauthorizedException('Invalid credentials');
+
+    const sessionId = await this.createSession(admin, 'admin');
+    return { sessionId, user: admin as unknown as User };
+  }
+
   async logout(sessionId: string): Promise<void> {
     await this.cacheService.del(REDIS_KEYS.SESSION(sessionId));
   }
 
-  private async createSession(user: User): Promise<string> {
-    // randomUUID: tạo UUID v4 ngẫu nhiên làm session identifier
-    const sessionId = randomUUID();
+  async logoutAdmin(sessionId: string): Promise<void> {
+    await this.cacheService.del(REDIS_KEYS.SESSION(sessionId));
+  }
 
-    // instanceToPlain: chuyển class instance → plain object, tự động loại bỏ các field
-    // có @Exclude() như password, gg_id, fb_id ở user.entity.ts trước khi lưu vào Redis
-    const safeUser = instanceToPlain(user);
+  private async createSession(
+    entity: User | Admin,
+    type: 'user' | 'admin' = 'user',
+  ): Promise<string> {
+    const currentTime = Date.now();
+    const entityId = 'id' in entity ? entity.id : null;
 
-    // Lưu 2 keys song song:
-    //   session:{sessionId}    → userId  (để guard tra cứu nhanh)
-    //   user-session:{userId}  → profile JSON (để guard đọc thông tin user)
+    // MD5(entityId + currentTime)
+    const hash = createHash('md5')
+      .update(`${entityId}${currentTime}`)
+      .digest('hex');
+
+    // prefix_hash (admin_xxx, user_xxx)
+    const sessionId = `${type}_${hash}`;
+
+    const safeEntity = instanceToPlain(entity);
+
     await Promise.all([
       this.cacheService.set(
         REDIS_KEYS.SESSION(sessionId),
-        String(user.id),
+        String(entityId),
         REDIS_TTL.SESSION,
       ),
       this.cacheService.set(
-        REDIS_KEYS.USER_SESSION(user.id),
-        JSON.stringify(safeUser),
-        REDIS_TTL.USER_SESSION,
+        type === 'admin'
+          ? REDIS_KEYS.ADMIN_SESSION(entityId!)
+          : REDIS_KEYS.USER_SESSION(entityId!),
+        JSON.stringify(safeEntity),
+        REDIS_TTL.SESSION,
       ),
     ]);
 

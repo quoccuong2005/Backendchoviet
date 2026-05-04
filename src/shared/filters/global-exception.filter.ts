@@ -29,12 +29,17 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         message = exceptionResponse;
       } else if (typeof exceptionResponse === 'object') {
         const res = exceptionResponse as any;
-        message = Array.isArray(res.message) ? res.message.join(', ') : res.message || message;
+        message = Array.isArray(res.message)
+          ? res.message.join(', ')
+          : res.message || message;
         error = res.error || exception.name;
       }
     } else if (exception instanceof Error) {
       message = exception.message;
-      this.logger.error(`Unhandled exception: ${exception.message}`, exception.stack);
+      this.logger.error(
+        `Unhandled exception: ${exception.message}`,
+        exception.stack,
+      );
     }
 
     response.status(statusCode).json({

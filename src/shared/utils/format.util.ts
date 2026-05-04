@@ -1,5 +1,7 @@
 export function formatMoney(amount: number, currency = 'VND'): string {
-  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(amount);
+  return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(
+    amount,
+  );
 }
 
 export function formatDate(date: Date, locale = 'vi-VN'): string {

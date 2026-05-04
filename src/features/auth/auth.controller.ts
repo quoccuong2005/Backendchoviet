@@ -15,7 +15,9 @@ import { Public } from '@/shared/decorators/public.decorator';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
+import { RegisterAdminDto } from './dto/register-admin.dto';
 import { LoginDto } from './dto/login.dto';
+import { AdminLoginDto } from './dto/admin-login.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -44,6 +46,36 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @ApiOperation({ summary: 'Register a new admin account' })
+  @ResponseMessage('Admin registered successfully')
+  @Public()
+  @Post('admin/register')
+  registerAdmin(@Body() dto: RegisterAdminDto) {
+    return this.authService.registerAdmin(dto);
+  }
+
+  @ApiOperation({ summary: 'Admin login with email/username and password' })
+  @ResponseMessage('Admin login successful')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('admin/login')
+  loginAdmin(@Body() dto: AdminLoginDto) {
+    return this.authService.loginAdmin(dto);
+  }
+
+  @ApiOperation({ summary: 'Get current authenticated admin' })
+  @ResponseMessage('Admin retrieved successfully')
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Admin session ID (admin_xxx)',
+    required: true,
+  })
+  @UseGuards(SessionAuthGuard)
+  @Get('admin/me')
+  adminMe(@CurrentUser() admin: Record<string, unknown>) {
+    return admin;
+  }
+
   // Decorator giải thích:
   // @ApiOperation: từ @nestjs/swagger — mô tả endpoint trong Swagger docs (summary + description)
   // @ApiHeader: từ @nestjs/swagger — thêm header vào Swagger docs, đánh dấu bắt buộc/tùy chọn
@@ -52,7 +84,11 @@ export class AuthController {
   // @Headers('x-auth-signature'): từ @nestjs/common — inject giá trị header vào tham số hàm
   @ApiOperation({ summary: 'Logout and invalidate current session' })
   @ResponseMessage('Logged out successfully')
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @UseGuards(SessionAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('logout')
@@ -63,7 +99,11 @@ export class AuthController {
   // @CurrentUser(): custom decorator — đọc req.user được gắn bởi SessionAuthGuard
   @ApiOperation({ summary: 'Get current authenticated user' })
   @ResponseMessage('User retrieved successfully')
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @UseGuards(SessionAuthGuard)
   @Get('me')
   me(@CurrentUser() user: Record<string, unknown>) {
