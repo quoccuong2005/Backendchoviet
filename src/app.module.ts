@@ -15,6 +15,7 @@ import { RedisModule } from './core/database/redis.module';
 
 import { UsersModule } from './features/users/users.module';
 import { AuthModule } from './features/auth/auth.module';
+import { ProductsModule } from './features/products/products.module';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -49,6 +50,7 @@ import { AppService } from './app.service';
     RedisModule,
     UsersModule,
     AuthModule,
+    ProductsModule,
     // Feature modules — add here as you scaffold with /be-crud
   ],
   controllers: [AppController],
