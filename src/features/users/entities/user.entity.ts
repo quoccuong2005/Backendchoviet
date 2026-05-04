@@ -1,6 +1,7 @@
-import { Column, Entity } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import { BaseEntity } from '@/shared/base/base.entity';
+import { Role } from '@/features/roles/entities/role.entity';
 
 @Entity('User')
 export class User extends BaseEntity {
@@ -50,10 +51,6 @@ export class User extends BaseEntity {
 
   @Exclude()
   @Column({ type: 'tinyint', default: 0 })
-  is_deleted: number;
-
-  @Exclude()
-  @Column({ type: 'tinyint', default: 0 })
   is_change: number;
 
   @Column({ default: 0 })
@@ -61,4 +58,11 @@ export class User extends BaseEntity {
 
   @Column({ type: 'datetime', nullable: true })
   last_login_at?: Date;
+
+  @Column({ nullable: true })
+  role_id?: number;
+
+  @ManyToOne(() => Role, { nullable: true, eager: false })
+  @JoinColumn({ name: 'role_id' })
+  role?: Role;
 }
