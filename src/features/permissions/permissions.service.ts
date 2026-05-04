@@ -7,8 +7,12 @@ import * as permissionsRepositoryInterface from './interfaces/permissions.reposi
 export class PermissionsService extends BaseServiceAbstract<Permission> {
   constructor(
     @Inject('PermissionsRepositoryInterface')
-    private readonly permissionsRepository: permissionsRepositoryInterface.PermissionsRepositoryInterface, 
-  ) { // kế thừa logic của 7 PT chung nhất
-    super(permissionsRepository); // tiêm repo
+    private readonly permissionsRepository: permissionsRepositoryInterface.PermissionsRepositoryInterface,
+  ) {
+    super(permissionsRepository);
+  }
+
+  findByIds(ids: number[]): Promise<Permission[]> {
+    return this.permissionsRepository.findByIds(ids);
   }
 }

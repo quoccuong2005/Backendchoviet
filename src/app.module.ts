@@ -17,6 +17,7 @@ import { UsersModule } from './features/users/users.module';
 import { AuthModule } from './features/auth/auth.module';
 import { PermissionsModule } from './features/permissions/permissions.module';
 import { RolesModule } from './features/roles/roles.module';
+import { AdminsModule } from './features/admins/admins.module';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -53,6 +54,7 @@ import { AppService } from './app.service';
     AuthModule,
     PermissionsModule,
     RolesModule,
+    AdminsModule,
     // Feature modules — add here as you scaffold with /be-crud
   ],
   controllers: [AppController],
