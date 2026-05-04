@@ -23,7 +23,11 @@ import { UpdateRoleDto } from './dto/update-role.dto';
 import { AssignPermissionsDto } from './dto/assign-permissions.dto';
 
 @ApiTags('Roles')
-@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Session ID',
+  required: true,
+})
 @UseGuards(SessionAuthGuard)
 @Controller('roles')
 export class RolesController {
@@ -40,7 +44,10 @@ export class RolesController {
   @ResponseMessage('Roles retrieved successfully')
   @Get()
   findAll(@Query() query: PaginationDto) {
-    return this.rolesService.findAll({}, { skip: query.skip, take: query.limit });
+    return this.rolesService.findAll(
+      {},
+      { skip: query.skip, take: query.limit },
+    );
   }
 
   @ApiOperation({ summary: 'Get role by ID with permissions' })
@@ -67,7 +74,9 @@ export class RolesController {
     return this.rolesService.remove(id);
   }
 
-  @ApiOperation({ summary: 'Assign permissions to role (replaces all existing)' })
+  @ApiOperation({
+    summary: 'Assign permissions to role (replaces all existing)',
+  })
   @ResponseMessage('Permissions assigned successfully')
   @HttpCode(HttpStatus.OK)
   @Patch(':id/permissions')

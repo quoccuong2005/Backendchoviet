@@ -24,11 +24,11 @@ export class User extends BaseEntity {
    * @Exclude được định nghĩa trong @nestjs/common
    * Nó là một decorator metadata, có thể sử dụng để đánh dấu metadata cho property của class
    * Khi dùng class-transformer để serialize object, @Exclude() sẽ loại bỏ field này khỏi output
-   * 
+   *
    * @description
    * Exclude là một decorator metadata, nó sẽ loại bỏ field này khỏi output
    * Khi dùng class-transformer để serialize object, @Exclude() sẽ loại bỏ field này khỏi output
-   * 
+   *
    * @returns {void}
    */
   @Exclude()

@@ -4,7 +4,7 @@ export type FindAllResponse<T> = { count: number; items: T[] };
  * @interface BaseRepositoryInterface<T>
  * @description
  * Interface định nghĩa các phương thức CRUD cơ bản cho TypeORM repository
- * Tái sử dụng cho tất cả các entity 
+ * Tái sử dụng cho tất cả các entity
  * nói "phải có những method nào". Không có cài đặt, chỉ có tên hàm + kiểu input/output.
  * => Sau đổi DB khác thì không ảnh hưởng đến các CRUD cơ bản
  * @template T - Loại entity
@@ -22,7 +22,10 @@ export interface BaseRepositoryInterface<T> {
   create(dto: T | any): Promise<T>;
   findOneById(id: number): Promise<T | null>;
   findOneByCondition(condition: Partial<T>): Promise<T | null>;
-  findAll(condition?: Partial<T>, options?: object): Promise<FindAllResponse<T>>;
+  findAll(
+    condition?: Partial<T>,
+    options?: object,
+  ): Promise<FindAllResponse<T>>;
   update(id: number, dto: Partial<T>): Promise<T>;
   softDelete(id: number): Promise<boolean>;
   permanentlyDelete(id: number): Promise<boolean>;

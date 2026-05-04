@@ -5,10 +5,11 @@ import { BaseRepositoryAbstract } from '@/shared/base/base.abstract.repository';
 import { User } from './entities/user.entity';
 import { UsersRepositoryInterface } from './interfaces/users.repository.interface';
 
-@Injectable()
+@Injectable() // kế thừa các cài đặt cơ bản của crud interface
+// vết logic riêng của user repository
 export class UsersRepository
-  extends BaseRepositoryAbstract<User> // kế thừa các cài đặt cơ bản của crud interface
-  implements UsersRepositoryInterface // vết logic riêng của user repository
+  extends BaseRepositoryAbstract<User>
+  implements UsersRepositoryInterface
 {
   constructor(
     @InjectRepository(User)

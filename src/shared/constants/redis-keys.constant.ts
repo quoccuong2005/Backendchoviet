@@ -8,11 +8,13 @@ export const REDIS_KEYS = {
   PRODUCT_VIEW_COUNT: (productId: number) => `product:view_count:${productId}`,
   PRODUCT_SOLD_COUNT: (productId: number) => `product:sold_count:${productId}`,
   PRODUCT_DETAIL_CACHE: (productId: number) => `product:detail:${productId}`,
-  PRODUCT_LIST_CACHE: (page: number, limit: number) => `product:list:${page}:${limit}`,
+  PRODUCT_LIST_CACHE: (page: number, limit: number) =>
+    `product:list:${page}:${limit}`,
 
   // Voucher
   VOUCHER_USAGE: (voucherId: number) => `voucher:usage:${voucherId}`,
-  VOUCHER_USER_USED: (voucherId: number, userId: number) => `voucher:used:${voucherId}:${userId}`,
+  VOUCHER_USER_USED: (voucherId: number, userId: number) =>
+    `voucher:used:${voucherId}:${userId}`,
   VOUCHER_LOCK: (voucherId: number) => `voucher:lock:${voucherId}`,
 
   // Order
@@ -30,14 +32,14 @@ export const REDIS_KEYS = {
 } as const;
 
 export const REDIS_TTL = {
-  REFRESH_TOKEN: 7 * 24 * 60 * 60,      // 7 days
-  EMAIL_OTP: 5 * 60,                     // 5 minutes
-  RESET_PASSWORD_TOKEN: 15 * 60,         // 15 minutes
-  PRODUCT_DETAIL_CACHE: 10 * 60,         // 10 minutes
-  PRODUCT_LIST_CACHE: 5 * 60,            // 5 minutes
-  VOUCHER_LOCK: 30,                      // 30 seconds (atomic lock)
-  ORDER_LOCK: 60,                        // 60 seconds
-  RATE_LIMIT: 60,                        // 1 minute
-  SESSION: 7 * 24 * 60 * 60,            // 7 days (sliding)
-  USER_SESSION: 7 * 24 * 60 * 60,       // 7 days (sliding)
+  REFRESH_TOKEN: 7 * 24 * 60 * 60, // 7 days
+  EMAIL_OTP: 5 * 60, // 5 minutes
+  RESET_PASSWORD_TOKEN: 15 * 60, // 15 minutes
+  PRODUCT_DETAIL_CACHE: 10 * 60, // 10 minutes
+  PRODUCT_LIST_CACHE: 5 * 60, // 5 minutes
+  VOUCHER_LOCK: 30, // 30 seconds (atomic lock)
+  ORDER_LOCK: 60, // 60 seconds
+  RATE_LIMIT: 60, // 1 minute
+  SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
+  USER_SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
 } as const;

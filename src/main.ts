@@ -17,7 +17,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  
+
   app.useGlobalFilters(new GlobalExceptionFilter());
 
   const reflector = app.get(Reflector);

@@ -21,7 +21,11 @@ import { CreatePermissionDto } from './dto/create-permission.dto';
 import { UpdatePermissionDto } from './dto/update-permission.dto';
 
 @ApiTags('Permissions')
-@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Session ID',
+  required: true,
+})
 @UseGuards(SessionAuthGuard)
 @Controller('permissions')
 export class PermissionsController {
@@ -38,7 +42,10 @@ export class PermissionsController {
   @ResponseMessage('Permissions retrieved successfully')
   @Get()
   findAll(@Query() query: PaginationDto) {
-    return this.permissionsService.findAll({}, { skip: query.skip, take: query.limit });
+    return this.permissionsService.findAll(
+      {},
+      { skip: query.skip, take: query.limit },
+    );
   }
 
   @ApiOperation({ summary: 'Get permission by ID' })
@@ -51,7 +58,10 @@ export class PermissionsController {
   @ApiOperation({ summary: 'Update permission' })
   @ResponseMessage('Permission updated successfully')
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdatePermissionDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdatePermissionDto,
+  ) {
     return this.permissionsService.update(id, dto);
   }
 

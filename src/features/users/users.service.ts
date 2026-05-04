@@ -16,7 +16,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService extends BaseServiceAbstract<User> {
-   // ─────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────
   // 7 method TỰ ĐỘNG CÓ từ BaseServiceAbstract (không viết lại):
   //   - this.create()        → gọi users_repository.create()
   //   - this.findAll()       → gọi users_repository.findAll()
@@ -85,15 +85,21 @@ export class UsersService extends BaseServiceAbstract<User> {
     // Bước 1: Lấy user kèm password (field bị @Exclude() trong response nhưng vẫn có trong DB query)
     const user = await this.users_repository.findOneById(id);
     if (!user) throw new NotFoundException(`User #${id} not found`);
-    if (!user.password) throw new BadRequestException('Account uses OAuth login, no password set');
+    if (!user.password)
+      throw new BadRequestException(
+        'Account uses OAuth login, no password set',
+      );
 
     // Bước 2: Xác minh mật khẩu hiện tại
     const isMatch = await comparePassword(currentPassword, user.password);
-    if (!isMatch) throw new BadRequestException('Current password is incorrect');
+    if (!isMatch)
+      throw new BadRequestException('Current password is incorrect');
 
     // Bước 3: Hash mật khẩu mới và lưu
     const hashed = await hashPassword(newPassword);
-    await this.users_repository.update(id, { password: hashed } as Partial<User>);
+    await this.users_repository.update(id, {
+      password: hashed,
+    } as Partial<User>);
   }
 
   // Xóa user cache trong Redis khi profile thay đổi.

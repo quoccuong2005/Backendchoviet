@@ -18,7 +18,10 @@ export class RolesService extends BaseServiceAbstract<Role> {
     return this.rolesRepository.findByIdWithPermissions(id);
   }
 
-  async assignPermissions(roleId: number, permissionIds: number[]): Promise<Role> {
+  async assignPermissions(
+    roleId: number,
+    permissionIds: number[],
+  ): Promise<Role> {
     const role = await this.rolesRepository.findByIdWithPermissions(roleId);
     if (!role) throw new NotFoundException(`Role #${roleId} not found`);
     const permissions = await this.permissionsService.findByIds(permissionIds);

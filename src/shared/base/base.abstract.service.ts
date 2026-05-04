@@ -1,11 +1,14 @@
-import { FindAllResponse, BaseRepositoryInterface } from './base.interface.repository';
+import {
+  FindAllResponse,
+  BaseRepositoryInterface,
+} from './base.interface.repository';
 import { BaseServiceInterface } from './base.interface.service';
 import { BaseEntity } from './base.entity';
 // Hoàn thành 1 hợp đồng, KHÔNG chứa logic nghiệp vụ ở đây
 // Uỷ quyền xuống repository để xử lý nghiệp vụ
-export abstract class BaseServiceAbstract<T extends BaseEntity>
-  implements BaseServiceInterface<T>
-{
+export abstract class BaseServiceAbstract<
+  T extends BaseEntity,
+> implements BaseServiceInterface<T> {
   constructor(private readonly repository: BaseRepositoryInterface<T>) {}
   // Nó thực hiện code này trong BaseServiceAbstract:
   // constructor(private readonly repository: BaseRepositoryInterface<T>) {
@@ -16,7 +19,10 @@ export abstract class BaseServiceAbstract<T extends BaseEntity>
     return this.repository.create(dto);
   }
 
-  async findAll(filter?: Partial<T>, options?: object): Promise<FindAllResponse<T>> {
+  async findAll(
+    filter?: Partial<T>,
+    options?: object,
+  ): Promise<FindAllResponse<T>> {
     return this.repository.findAll(filter, options);
   }
 

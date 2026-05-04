@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '@/shared/decorators/public.decorator';
 import { CacheService } from '@/core/cache/cache.service';
@@ -17,7 +22,7 @@ export class SessionAuthGuard implements CanActivate {
     // getAllAndOverride: lấy metadata, ưu tiên handler (method) hơn class
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(), // Cấp độ method — ví dụ: @Post('login')
-      context.getClass(),   // Cấp độ class  — ví dụ: @Controller('auth')
+      context.getClass(), // Cấp độ class  — ví dụ: @Controller('auth')
     ]);
     if (isPublic) return true;
 
@@ -36,15 +41,23 @@ export class SessionAuthGuard implements CanActivate {
     }
 
     // Bước 4: Lấy user profile đã cache — user-session:{userId} → JSON string
-    const userJson = await this.cacheService.get(REDIS_KEYS.USER_SESSION(Number(userId)));
+    const userJson = await this.cacheService.get(
+      REDIS_KEYS.USER_SESSION(Number(userId)),
+    );
     if (!userJson) {
       throw new UnauthorizedException('SESSION_EXPIRED');
     }
 
     // Bước 5: Gia hạn TTL (sliding expiry) — user hoạt động liên tục sẽ không bị logout
     await Promise.all([
-      this.cacheService.expire(REDIS_KEYS.SESSION(sessionId), REDIS_TTL.SESSION),
-      this.cacheService.expire(REDIS_KEYS.USER_SESSION(Number(userId)), REDIS_TTL.USER_SESSION),
+      this.cacheService.expire(
+        REDIS_KEYS.SESSION(sessionId),
+        REDIS_TTL.SESSION,
+      ),
+      this.cacheService.expire(
+        REDIS_KEYS.USER_SESSION(Number(userId)),
+        REDIS_TTL.USER_SESSION,
+      ),
     ]);
 
     // Bước 6: Gắn user vào request để Controller đọc qua @CurrentUser()

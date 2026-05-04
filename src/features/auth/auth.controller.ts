@@ -52,7 +52,11 @@ export class AuthController {
   // @Headers('x-auth-signature'): từ @nestjs/common — inject giá trị header vào tham số hàm
   @ApiOperation({ summary: 'Logout and invalidate current session' })
   @ResponseMessage('Logged out successfully')
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @UseGuards(SessionAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('logout')
@@ -63,7 +67,11 @@ export class AuthController {
   // @CurrentUser(): custom decorator — đọc req.user được gắn bởi SessionAuthGuard
   @ApiOperation({ summary: 'Get current authenticated user' })
   @ResponseMessage('User retrieved successfully')
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @UseGuards(SessionAuthGuard)
   @Get('me')
   me(@CurrentUser() user: Record<string, unknown>) {

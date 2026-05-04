@@ -11,7 +11,10 @@ import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
   controllers: [PermissionsController],
   providers: [
     PermissionsService,
-    { provide: 'PermissionsRepositoryInterface', useClass: PermissionsRepository },
+    {
+      provide: 'PermissionsRepositoryInterface',
+      useClass: PermissionsRepository,
+    },
     SessionAuthGuard,
   ],
   exports: [PermissionsService],
