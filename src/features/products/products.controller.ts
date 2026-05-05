@@ -13,14 +13,14 @@ import {
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ResponseMessage } from '@/shared/decorators/customize';
-import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 
 @ApiTags('Products (SKU/Variants)')
-// @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
-// @UseGuards(SessionAuthGuard)
+@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@UseGuards(AdminSessionAuthGuard)
 @Controller('admin/products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}

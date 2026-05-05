@@ -21,6 +21,7 @@ import { ProductLinesService } from './product-lines.service';
 import { CreateProductLineDto } from './dto/create-product-line.dto';
 import { UpdateProductLineDto } from './dto/update-product-line.dto';
 import { FilterProductLineDto } from './dto/filter-product-line.dto';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 
 @ApiTags('Product Lines')
 @Controller('products')
@@ -40,7 +41,6 @@ export class ProductLinesController {
   @Public()
   @Get()
   findAll(@Query() filters: FilterProductLineDto) {
-    // Gọi method getListWithFilters để lấy data thô từ Entity hỗ trợ filter/sort/search
     return this.productLinesService.getListWithFilters(filters);
   }
 
@@ -50,7 +50,6 @@ export class ProductLinesController {
   @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
-    // getProductLineDetail trả về relations: category, products, images
     return this.productLinesService.getProductLineDetail(id);
   }
 
@@ -58,21 +57,19 @@ export class ProductLinesController {
   // ADMIN ROUTES — Yêu cầu session hợp lệ (Admin only)
   // ─────────────────────────────────────────────────────────────
 
-  // POST /admin/products
   @ApiOperation({ summary: 'Create new product line (Admin)' })
-  // @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product line created successfully')
-  // @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Post('admin')
   create(@Body() dto: CreateProductLineDto) {
     return this.productLinesService.createProductLine(dto);
   }
 
-  // PATCH /admin/products/:id
   @ApiOperation({ summary: 'Update product line (Admin)' })
   @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product line updated successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Patch('admin/:id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductLineDto) {
     return this.productLinesService.updateProductLine(id, dto);
@@ -82,7 +79,7 @@ export class ProductLinesController {
   @ApiOperation({ summary: 'Delete product line (Admin)' })
   @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product line deleted successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Delete('admin/:id')
   remove(@Param('id', ParseIntPipe) id: number) {

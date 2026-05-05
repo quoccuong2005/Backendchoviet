@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
+import { AdminsModule } from '@/features/admins/admins.module';
 import { Category } from './entities/category.entity';
 import { ProductLine } from './entities/product-line.entity';
 import { Product } from './entities/product.entity';
@@ -19,7 +21,7 @@ import { ProductsController } from './products.controller';
 import { ProductImagesController } from './product-images.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, ProductLine, Product, ProductImage])],
+  imports: [TypeOrmModule.forFeature([Category, ProductLine, Product, ProductImage]), AdminsModule],
   controllers: [
     CategoriesController,
     ProductLinesController,
@@ -29,6 +31,7 @@ import { ProductImagesController } from './product-images.controller';
   providers: [
     // ── Guards ──────────────────────────────────────────────────
     SessionAuthGuard,
+    AdminSessionAuthGuard,
 
     // ── Services ────────────────────────────────────────────────
     CategoriesService,

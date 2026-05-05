@@ -18,6 +18,7 @@ import { Public } from '@/shared/decorators/public.decorator';
 import { ProductImagesService } from './product-images.service';
 import { CreateProductImageDto } from './dto/create-product-image.dto';
 import { UpdateProductImageDto } from './dto/update-product-image.dto';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 
 @ApiTags('Product Images')
 @Controller('product-images')
@@ -54,7 +55,7 @@ export class ProductImagesController {
   @ApiOperation({ summary: 'Add image to product line (Admin)' })
   @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product image added successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Post()
   create(@Body() dto: CreateProductImageDto) {
     return this.productImagesService.createImage(dto);
@@ -64,7 +65,7 @@ export class ProductImagesController {
   @ApiOperation({ summary: 'Update product image (Admin)' })
   @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product image updated successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductImageDto) {
     return this.productImagesService.updateImage(id, dto);
@@ -74,7 +75,7 @@ export class ProductImagesController {
   @ApiOperation({ summary: 'Delete product image (Admin)' })
   @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
   @ResponseMessage('Product image deleted successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
