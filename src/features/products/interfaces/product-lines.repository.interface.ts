@@ -10,8 +10,7 @@ import { FilterProductLineDto } from '../dto/filter-product-line.dto';
  *
  * @extends BaseRepositoryInterface<ProductLine>
  */
-export interface ProductLinesRepositoryInterface
-  extends BaseRepositoryInterface<ProductLine> {
+export interface ProductLinesRepositoryInterface extends BaseRepositoryInterface<ProductLine> {
   /**
    * Tìm ProductLine theo id kèm theo relations (category, products, images)
    */
@@ -25,5 +24,7 @@ export interface ProductLinesRepositoryInterface
   /**
    * Lọc và tìm kiếm danh sách ProductLine
    */
-  findAllWithFilters(filters: FilterProductLineDto): Promise<{ data: ProductLine[]; total: number }>;
+  findAllWithFilters(
+    filters: FilterProductLineDto,
+  ): Promise<{ data: ProductLine[]; total: number }>;
 }

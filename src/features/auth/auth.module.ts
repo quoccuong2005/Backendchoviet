@@ -10,6 +10,11 @@ import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard'
 @Module({
   imports: [UsersModule, AdminsModule],
   controllers: [AuthController],
-  providers: [AuthService, SessionAuthGuard, UserSessionAuthGuard, AdminSessionAuthGuard],
+  providers: [
+    AuthService,
+    SessionAuthGuard,
+    UserSessionAuthGuard,
+    AdminSessionAuthGuard,
+  ],
 })
 export class AuthModule {}

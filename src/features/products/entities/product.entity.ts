@@ -7,7 +7,9 @@ export class Product extends BaseEntity {
   @Column()
   product_line_id: number;
 
-  @ManyToOne(() => ProductLine, (productLine) => productLine.products, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ProductLine, (productLine) => productLine.products, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'product_line_id' })
   product_line?: ProductLine;
 

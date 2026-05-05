@@ -1,8 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
 import { ProductImage } from './entities/product-image.entity';
 import type { ProductImagesRepositoryInterface } from './interfaces/product-images.repository.interface';
@@ -37,9 +33,13 @@ export class ProductImagesService extends BaseServiceAbstract<ProductImage> {
    * Validate: product_line_id phải tồn tại.
    */
   async createImage(dto: CreateProductImageDto): Promise<ProductImage> {
-    const productLine = await this.product_lines_repository.findOneById(dto.product_line_id);
+    const productLine = await this.product_lines_repository.findOneById(
+      dto.product_line_id,
+    );
     if (!productLine) {
-      throw new NotFoundException(`Product line #${dto.product_line_id} not found`);
+      throw new NotFoundException(
+        `Product line #${dto.product_line_id} not found`,
+      );
     }
     return this.product_images_repository.create(dto);
   }
@@ -57,7 +57,8 @@ export class ProductImagesService extends BaseServiceAbstract<ProductImage> {
    * Lấy tất cả ảnh thuộc một ProductLine, sắp xếp theo sort_order
    */
   async getImagesByProductLine(productLineId: number): Promise<ProductImage[]> {
-    const productLine = await this.product_lines_repository.findOneById(productLineId);
+    const productLine =
+      await this.product_lines_repository.findOneById(productLineId);
     if (!productLine) {
       throw new NotFoundException(`Product line #${productLineId} not found`);
     }
@@ -67,7 +68,10 @@ export class ProductImagesService extends BaseServiceAbstract<ProductImage> {
   /**
    * Cập nhật thông tin ảnh (url hoặc sort_order)
    */
-  async updateImage(id: number, dto: UpdateProductImageDto): Promise<ProductImage> {
+  async updateImage(
+    id: number,
+    dto: UpdateProductImageDto,
+  ): Promise<ProductImage> {
     const image = await this.product_images_repository.findOneById(id);
     if (!image) throw new NotFoundException(`Product image #${id} not found`);
     return this.product_images_repository.update(id, dto);

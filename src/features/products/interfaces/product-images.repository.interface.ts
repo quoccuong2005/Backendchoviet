@@ -9,8 +9,7 @@ import { ProductImage } from '../entities/product-image.entity';
  *
  * @extends BaseRepositoryInterface<ProductImage>
  */
-export interface ProductImagesRepositoryInterface
-  extends BaseRepositoryInterface<ProductImage> {
+export interface ProductImagesRepositoryInterface extends BaseRepositoryInterface<ProductImage> {
   /**
    * Tìm tất cả ảnh thuộc một ProductLine, sắp xếp theo sort_order
    */

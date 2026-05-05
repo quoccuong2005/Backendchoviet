@@ -34,7 +34,9 @@ export class ProductImagesController {
   @ResponseMessage('Product images retrieved successfully')
   @Public()
   @Get('by-product-line/:productLineId')
-  findByProductLine(@Param('productLineId', ParseIntPipe) productLineId: number) {
+  findByProductLine(
+    @Param('productLineId', ParseIntPipe) productLineId: number,
+  ) {
     return this.productImagesService.getImagesByProductLine(productLineId);
   }
 
@@ -53,7 +55,11 @@ export class ProductImagesController {
 
   // POST /product-images — Upload ảnh mới cho ProductLine
   @ApiOperation({ summary: 'Add image to product line (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product image added successfully')
   @UseGuards(AdminSessionAuthGuard)
   @Post()
@@ -63,17 +69,28 @@ export class ProductImagesController {
 
   // PATCH /product-images/:id — Cập nhật url / sort_order
   @ApiOperation({ summary: 'Update product image (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product image updated successfully')
   @UseGuards(AdminSessionAuthGuard)
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductImageDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateProductImageDto,
+  ) {
     return this.productImagesService.updateImage(id, dto);
   }
 
   // DELETE /product-images/:id — Xóa mềm một ảnh
   @ApiOperation({ summary: 'Delete product image (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product image deleted successfully')
   @UseGuards(AdminSessionAuthGuard)
   @HttpCode(HttpStatus.OK)

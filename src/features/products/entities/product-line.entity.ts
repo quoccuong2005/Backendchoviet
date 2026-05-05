@@ -9,7 +9,9 @@ export class ProductLine extends BaseEntity {
   @Column()
   category_id: number;
 
-  @ManyToOne(() => Category, (category) => category.product_lines, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => Category, (category) => category.product_lines, {
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'category_id' })
   category?: Category;
 

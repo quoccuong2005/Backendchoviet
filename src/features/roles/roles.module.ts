@@ -11,7 +11,11 @@ import { PermissionGuard } from '@/shared/guards/permission.guard';
 import { AdminsModule } from '@/features/admins/admins.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Role, Permission]), PermissionsModule, AdminsModule],
+  imports: [
+    TypeOrmModule.forFeature([Role, Permission]),
+    PermissionsModule,
+    AdminsModule,
+  ],
   controllers: [RolesController],
   providers: [
     RolesService,

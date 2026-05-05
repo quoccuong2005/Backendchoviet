@@ -47,22 +47,27 @@ export class ProductLinesRepository
   /**
    * Lọc và tìm kiếm danh sách ProductLine có phân trang
    */
-  async findAllWithFilters(filters: FilterProductLineDto): Promise<{ data: ProductLine[]; total: number }> {
-    const query = this.productLinesRepo.createQueryBuilder('pl')
+  async findAllWithFilters(
+    filters: FilterProductLineDto,
+  ): Promise<{ data: ProductLine[]; total: number }> {
+    const query = this.productLinesRepo
+      .createQueryBuilder('pl')
       // Lấy thêm relations để FE có thể hiển thị ảnh đại diện và đếm số variants
       .leftJoinAndSelect('pl.images', 'images')
       .leftJoinAndSelect('pl.products', 'products');
 
     // Lọc theo category
     if (filters.category_id) {
-      query.andWhere('pl.category_id = :categoryId', { categoryId: filters.category_id });
+      query.andWhere('pl.category_id = :categoryId', {
+        categoryId: filters.category_id,
+      });
     }
 
     // Lọc theo từ khóa (name hoặc description)
     if (filters.keyword) {
       query.andWhere(
         '(pl.name LIKE :keyword OR pl.description LIKE :keyword)',
-        { keyword: `%${filters.keyword}%` }
+        { keyword: `%${filters.keyword}%` },
       );
     }
 

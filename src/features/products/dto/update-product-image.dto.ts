@@ -10,7 +10,9 @@ export class UpdateProductImageDto {
   @IsPositive()
   product_line_id?: number;
 
-  @ApiPropertyOptional({ example: 'https://cdn.example.com/images/product.jpg' })
+  @ApiPropertyOptional({
+    example: 'https://cdn.example.com/images/product.jpg',
+  })
   @IsOptional()
   @IsString()
   url?: string;

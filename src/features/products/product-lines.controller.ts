@@ -33,9 +33,21 @@ export class ProductLinesController {
   // ─────────────────────────────────────────────────────────────
 
   // GET /products?page=1&limit=20&sort=total_sold&order=desc
-  @ApiOperation({ summary: 'Get list of product lines with filter & pagination' })
-  @ApiQuery({ name: 'category_id', required: false, type: Number, description: 'Filter by category' })
-  @ApiQuery({ name: 'sort', required: false, example: 'total_sold', description: 'Sort field' })
+  @ApiOperation({
+    summary: 'Get list of product lines with filter & pagination',
+  })
+  @ApiQuery({
+    name: 'category_id',
+    required: false,
+    type: Number,
+    description: 'Filter by category',
+  })
+  @ApiQuery({
+    name: 'sort',
+    required: false,
+    example: 'total_sold',
+    description: 'Sort field',
+  })
   @ApiQuery({ name: 'order', required: false, enum: ['asc', 'desc'] })
   @ResponseMessage('Product lines retrieved successfully')
   @Public()
@@ -58,7 +70,11 @@ export class ProductLinesController {
   // ─────────────────────────────────────────────────────────────
 
   @ApiOperation({ summary: 'Create new product line (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product line created successfully')
   @UseGuards(AdminSessionAuthGuard)
   @Post('admin')
@@ -67,17 +83,28 @@ export class ProductLinesController {
   }
 
   @ApiOperation({ summary: 'Update product line (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product line updated successfully')
   @UseGuards(AdminSessionAuthGuard)
   @Patch('admin/:id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductLineDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateProductLineDto,
+  ) {
     return this.productLinesService.updateProductLine(id, dto);
   }
 
   // DELETE /admin/products/:id
   @ApiOperation({ summary: 'Delete product line (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Product line deleted successfully')
   @UseGuards(AdminSessionAuthGuard)
   @HttpCode(HttpStatus.OK)

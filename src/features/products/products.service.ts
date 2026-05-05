@@ -38,9 +38,13 @@ export class ProductsService extends BaseServiceAbstract<Product> {
    * productLineId: lấy từ URL param (:productLineId), KHÔNG từ body.
    * Validate: product_line_id phải tồn tại, SKU không được trùng.
    */
-  async createProduct(productLineId: number, dto: CreateProductDto): Promise<Product> {
+  async createProduct(
+    productLineId: number,
+    dto: CreateProductDto,
+  ): Promise<Product> {
     // Kiểm tra ProductLine tồn tại
-    const productLine = await this.product_lines_repository.findOneById(productLineId);
+    const productLine =
+      await this.product_lines_repository.findOneById(productLineId);
     if (!productLine) {
       throw new NotFoundException(`Product line #${productLineId} not found`);
     }
@@ -52,7 +56,10 @@ export class ProductsService extends BaseServiceAbstract<Product> {
     }
 
     // Ghép product_line_id từ URL vào data trước khi lưu
-    return this.products_repository.create({ ...dto, product_line_id: productLineId });
+    return this.products_repository.create({
+      ...dto,
+      product_line_id: productLineId,
+    });
   }
 
   /**
@@ -73,10 +80,17 @@ export class ProductsService extends BaseServiceAbstract<Product> {
     if (!product) throw new NotFoundException(`Product #${id} not found`);
 
     // Validate product_line_id mới nếu có thay đổi
-    if (dto.product_line_id && dto.product_line_id !== product.product_line_id) {
-      const productLine = await this.product_lines_repository.findOneById(dto.product_line_id);
+    if (
+      dto.product_line_id &&
+      dto.product_line_id !== product.product_line_id
+    ) {
+      const productLine = await this.product_lines_repository.findOneById(
+        dto.product_line_id,
+      );
       if (!productLine) {
-        throw new NotFoundException(`Product line #${dto.product_line_id} not found`);
+        throw new NotFoundException(
+          `Product line #${dto.product_line_id} not found`,
+        );
       }
     }
 

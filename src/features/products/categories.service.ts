@@ -33,7 +33,8 @@ export class CategoriesService extends BaseServiceAbstract<Category> {
    */
   async createCategory(dto: CreateCategoryDto): Promise<Category> {
     const existing = await this.categories_repository.findByName(dto.name);
-    if (existing) throw new ConflictException(`Category "${dto.name}" already exists`);
+    if (existing)
+      throw new ConflictException(`Category "${dto.name}" already exists`);
     return this.categories_repository.create(dto);
   }
 
@@ -57,7 +58,8 @@ export class CategoriesService extends BaseServiceAbstract<Category> {
     // Kiểm tra tên trùng lặp (nếu có thay đổi tên)
     if (dto.name && dto.name !== category.name) {
       const existing = await this.categories_repository.findByName(dto.name);
-      if (existing) throw new ConflictException(`Category "${dto.name}" already exists`);
+      if (existing)
+        throw new ConflictException(`Category "${dto.name}" already exists`);
     }
 
     return this.categories_repository.update(id, dto);
