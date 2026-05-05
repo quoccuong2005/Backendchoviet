@@ -12,6 +12,7 @@ import jwtConfig from './config/jwt.config';
 import { MysqlModule } from './core/database/mysql.module';
 import { MongoModule } from './core/database/mongo.module';
 import { RedisModule } from './core/database/redis.module';
+import { CloudinaryModule } from './core/cloudinary/cloudinary.module';
 
 import { UsersModule } from './features/users/users.module';
 import { AuthModule } from './features/auth/auth.module';
@@ -46,6 +47,9 @@ import { AppService } from './app.service';
         REDIS_PORT: Joi.number().default(6379),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
+        CLOUDINARY_CLOUD_NAME: Joi.string().required(),
+        CLOUDINARY_API_KEY: Joi.string().required(),
+        CLOUDINARY_API_SECRET: Joi.string().required(),
       }),
     }),
     EventEmitterModule.forRoot(),
@@ -60,6 +64,7 @@ import { AppService } from './app.service';
     RolesModule,
     AdminsModule,
     SeederModule,
+    CloudinaryModule,
     // Feature modules — add here as you scaffold with /be-crud
   ],
   controllers: [AppController],
