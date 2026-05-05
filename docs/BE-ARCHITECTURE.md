@@ -56,9 +56,10 @@ src/
 │   │   ├── base.abstract.repository.ts
 │   │   ├── base.interface.service.ts
 │   │   └── base.abstract.service.ts
+│   ├── constants/              ← HTTP_METHODS, SUPER_ADMIN_ID, redis-keys, etc.
 │   ├── decorators/             ← @CurrentUser(), @Public()
 │   ├── filters/                ← GlobalExceptionFilter
-│   ├── guards/                 ← JwtAuthGuard, RolesGuard
+│   ├── guards/                 ← UserSessionAuthGuard, AdminSessionAuthGuard, PermissionGuard
 │   ├── interceptors/           ← ResponseTransformInterceptor
 │   ├── pipes/                  ← GlobalValidationPipe (class-validator)
 │   ├── dto/                    ← PaginationDto, BaseResponseDto
@@ -99,20 +100,37 @@ src/features/[feature]/
 
 ---
 
-## 4. Request Flow
+## 4. Request Flow & Guards
 
 ```
-Request → [Middleware] → [Guard] → [Pipe] → [Controller] → [Service] → [Repository] → DB
-                                                                  ↓
-                                                           [EventEmitter] → async listeners
-                                                                  ↓
+Request 
+  → [Middleware]
+  → [UserSessionAuthGuard OR AdminSessionAuthGuard]    ← Auth + load user/admin+role+permissions
+  → [PermissionGuard]                                  ← RBAC check (admin routes only)
+  → [Pipe]
+  → [Controller] 
+  → [Service] 
+  → [Repository] 
+  → DB
+       ↓
+  [EventEmitter] → async listeners
+       ↓
 Response ← [ResponseTransformInterceptor] ← { statusCode, message, data }
 ```
+
+**Guard Details:**
+
+| Guard | When | Logic |
+|-------|------|-------|
+| **UserSessionAuthGuard** | `GET /auth/me`, user routes | Validate `user_xxx`, load profile from Redis |
+| **AdminSessionAuthGuard** | Admin routes | Validate `admin_xxx`, load admin+role+permissions from DB (real-time) |
+| **PermissionGuard** | Admin routes | RBAC: `request.method + request.route.path` vs `admin.role.permissions`; bypass if `admin.id === 1` (SUPER_ADMIN) |
 
 **Layer responsibilities (strict — do not cross):**
 
 | Layer | Responsibility | Must NOT |
 |-------|---------------|----------|
+| Guard | Auth validation, attach `req.user` | Business logic |
 | Controller | Routing, DTO binding, call service once | Business logic, DB access |
 | Service | Business rules, orchestration, emit events | Raw queries, HTTP concerns |
 | Repository | DB queries (MySQL / MongoDB / Redis) | Business logic |
@@ -134,9 +152,20 @@ Each DB requires **3 steps** before use — no global models.
 
 | Data | Store | Inject decorator |
 |------|-------|-----------------|
-| Users, Orders, Products, Transactions | MySQL | `@InjectRepository(Entity)` |
-| Session, Cart, Queues, Counters | Redis | `CacheService` (auto via `@Global`) |
+| Users, Orders, Products, Transactions, Admins, Roles, Permissions | MySQL | `@InjectRepository(Entity)` |
+| Session, Cart, Queues, Counters, User profiles, Admin profiles | Redis | `CacheService` (auto via `@Global`) |
 | OrderTracking, Feedbacks, Reviews | MongoDB | `@InjectModel('CollectionName')` |
+
+**Auth Session Pattern:**
+
+- **Session ID**: Prefix-based format to distinguish user vs admin
+  - User: `user_<md5(userId + timestamp)>`
+  - Admin: `admin_<md5(adminId + timestamp)>`
+- **Redis keys**:
+  - `SESSION:{sessionId}` → entityId (primary lookup)
+  - `USER_SESSION:{userId}` → serialized user profile JSON
+  - `ADMIN_SESSION:{adminId}` → serialized admin profile JSON (includes role + permissions)
+- **Real-time permissions**: `AdminSessionAuthGuard` calls `adminsService.findByIdWithRole()` on EVERY request → permissions always up-to-date without cache invalidation
 
 ---
 
@@ -179,7 +208,24 @@ import { UsersService } from '../users/users.service'
 
 ---
 
-## 8. Cron Jobs (`features/cron/`)
+## 8. RBAC (Role-Based Access Control)
+
+**Entities:** `Role` (n-n with `Permission` via `role_permissions` junction table)
+
+**Permission Check Flow:**
+1. `AdminSessionAuthGuard` loads admin with `relations: ['role', 'role.permissions']`
+2. `PermissionGuard` extracts `request.method` + `request.route.path`
+3. Finds matching permission: `permission.method === request.method && permission.api_path === request.route.path`
+4. Bypass if `admin.id === 1` (SUPER_ADMIN_ID)
+
+**Rules:**
+- No permission cache — real-time DB queries ensure instant propagation of role changes
+- SUPER_ADMIN (id=1) bypasses all permission checks
+- Admin without role → empty permissions array → Forbidden on any protected route
+
+---
+
+## 9. Cron Jobs (`features/cron/`)
 
 | File | Schedule | Task |
 |------|----------|------|
@@ -191,7 +237,7 @@ Uses **GETDEL** pattern: read + delete Redis counter atomically to avoid double-
 
 ---
 
-## 9. Future: Message Queue (Planned)
+## 10. Future: Message Queue (Planned)
 
 > Not yet implemented. `EventEmitter2` handles async events in-process for now.
 
@@ -209,13 +255,13 @@ Only the Service layer changes (`emit` → `queue.add`). Repository and Controll
 
 ---
 
-## 10. Repository & Generic Service Patterns
+## 11. Repository & Generic Service Patterns
 
 > **Goals**
 > - **Repository Pattern**: Decouple DB logic from business logic — Service has no knowledge of which DB is used.
 > - **Generic Pattern**: Eliminate repeated CRUD boilerplate — write `BaseAbstract<T>` once, every module inherits it.
 
-### 10.1 Layer Overview
+### 11.1 Layer Overview
 
 ```
 shared/base/
@@ -233,7 +279,7 @@ features/[feature]/
 └── [feature].module.ts                    ← DI registration
 ```
 
-### 10.2 Request Flow (with pattern)
+### 11.2 Request Flow (with pattern)
 
 ```
 POST /products

@@ -20,6 +20,8 @@ import { PermissionsModule } from './features/permissions/permissions.module';
 import { RolesModule } from './features/roles/roles.module';
 import { AdminsModule } from './features/admins/admins.module';
 
+import { SeederModule } from './shared/seeds/seeder.module';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -57,6 +59,7 @@ import { AppService } from './app.service';
     PermissionsModule,
     RolesModule,
     AdminsModule,
+    SeederModule,
     // Feature modules — add here as you scaffold with /be-crud
   ],
   controllers: [AppController],

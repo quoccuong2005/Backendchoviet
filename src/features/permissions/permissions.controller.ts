@@ -13,7 +13,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
+import { PermissionGuard } from '@/shared/guards/permission.guard';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { PaginationDto } from '@/shared/dto/pagination.dto';
 import { PermissionsService } from './permissions.service';
@@ -26,7 +27,7 @@ import { UpdatePermissionDto } from './dto/update-permission.dto';
   description: 'Session ID',
   required: true,
 })
-@UseGuards(SessionAuthGuard)
+@UseGuards(AdminSessionAuthGuard, PermissionGuard)
 @Controller('permissions')
 export class PermissionsController {
   constructor(private readonly permissionsService: PermissionsService) {}

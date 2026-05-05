@@ -16,4 +16,11 @@ export class AdminsRepository
   ) {
     super(adminsRepository);
   }
+
+  async findByIdWithRole(id: number): Promise<Admin | null> {
+    return this.adminsRepository.findOne({
+      where: { id, is_deleted: 0 as unknown as number },
+      relations: ['role', 'role.permissions'],
+    });
+  }
 }

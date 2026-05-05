@@ -49,4 +49,8 @@ export class AdminsService extends BaseServiceAbstract<Admin> {
       username,
     } as Partial<Admin>);
   }
+
+  async findByIdWithRole(id: number): Promise<Admin | null> {
+    return this.adminsRepository.findByIdWithRole(id);
+  }
 }
