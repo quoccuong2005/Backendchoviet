@@ -1,0 +1,31 @@
+import { IsInt, IsNumber, IsOptional, IsPositive, IsString, Min } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+
+export class UpdateProductDto {
+  @ApiPropertyOptional({ example: 1 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @IsPositive()
+  product_line_id?: number;
+
+  @ApiPropertyOptional({ example: 'SKU-IP15-128-BLACK' })
+  @IsOptional()
+  @IsString()
+  sku?: string;
+
+  @ApiPropertyOptional({ example: 19990000 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  price?: number;
+
+  @ApiPropertyOptional({ example: 10 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  stock?: number;
+}

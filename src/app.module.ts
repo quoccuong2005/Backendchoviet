@@ -15,6 +15,7 @@ import { RedisModule } from './core/database/redis.module';
 
 import { UsersModule } from './features/users/users.module';
 import { AuthModule } from './features/auth/auth.module';
+import { ProductsModule } from './features/products/products.module';
 import { PermissionsModule } from './features/permissions/permissions.module';
 import { RolesModule } from './features/roles/roles.module';
 import { AdminsModule } from './features/admins/admins.module';
@@ -54,6 +55,7 @@ import { AppService } from './app.service';
     RedisModule,
     UsersModule,
     AuthModule,
+    ProductsModule,
     PermissionsModule,
     RolesModule,
     AdminsModule,
