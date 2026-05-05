@@ -177,7 +177,9 @@ export async function initSeed(dataSource: DataSource) {
     },
   ]);
 
-  console.log(`✅ Created ${permissions.length} permissions (Auth, Permissions, Roles, Admins modules)`);
+  console.log(
+    `✅ Created ${permissions.length} permissions (Auth, Permissions, Roles, Admins modules)`,
+  );
 
   // 2. Create Roles
   const adminRole = await dataSource.getRepository(Role).save({

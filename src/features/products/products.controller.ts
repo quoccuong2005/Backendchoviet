@@ -19,14 +19,20 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 
 @ApiTags('Products (SKU/Variants)')
-@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Session ID',
+  required: true,
+})
 @UseGuards(AdminSessionAuthGuard)
 @Controller('admin/products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   // POST /admin/products/:id/variants — Thêm SKU mới cho ProductLine
-  @ApiOperation({ summary: 'Add a new SKU (variant) to a product line (Admin)' })
+  @ApiOperation({
+    summary: 'Add a new SKU (variant) to a product line (Admin)',
+  })
   @ResponseMessage('Product variant created successfully')
   @Post(':productLineId/variants')
   create(

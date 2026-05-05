@@ -9,8 +9,7 @@ import { Product } from '../entities/product.entity';
  *
  * @extends BaseRepositoryInterface<Product>
  */
-export interface ProductsRepositoryInterface
-  extends BaseRepositoryInterface<Product> {
+export interface ProductsRepositoryInterface extends BaseRepositoryInterface<Product> {
   /**
    * Tìm Product theo SKU code
    */

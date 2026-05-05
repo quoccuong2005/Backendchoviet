@@ -64,16 +64,27 @@ export class CategoriesController {
   }
 
   @ApiOperation({ summary: 'Update category (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Category updated successfully')
   @UseGuards(SessionAuthGuard)
   @Patch(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateCategoryDto) {
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateCategoryDto,
+  ) {
     return this.categoriesService.updateCategory(id, dto);
   }
 
   @ApiOperation({ summary: 'Delete category (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Category deleted successfully')
   @UseGuards(SessionAuthGuard)
   @HttpCode(HttpStatus.OK)

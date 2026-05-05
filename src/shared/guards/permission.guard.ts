@@ -19,7 +19,8 @@ export class PermissionGuard implements CanActivate {
     const targetPath = request.route?.path as string;
 
     const role = user?.role as Record<string, unknown> | undefined;
-    const permissions = (role?.permissions as Array<{ method: string; api_path: string }>) ?? [];
+    const permissions =
+      (role?.permissions as Array<{ method: string; api_path: string }>) ?? [];
 
     const hasPermission = permissions.find(
       (p) => p.method === targetMethod && p.api_path === targetPath,

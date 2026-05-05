@@ -9,8 +9,7 @@ import { Category } from '../entities/category.entity';
  *
  * @extends BaseRepositoryInterface<Category>
  */
-export interface CategoriesRepositoryInterface
-  extends BaseRepositoryInterface<Category> {
+export interface CategoriesRepositoryInterface extends BaseRepositoryInterface<Category> {
   /**
    * Tìm Category theo tên (dùng để kiểm tra trùng lặp)
    */

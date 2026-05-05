@@ -40,11 +40,16 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
    */
   async createProductLine(dto: CreateProductLineDto): Promise<ProductLine> {
     // Kiểm tra category tồn tại
-    const category = await this.categories_repository.findOneById(dto.category_id);
-    if (!category) throw new NotFoundException(`Category #${dto.category_id} not found`);
+    const category = await this.categories_repository.findOneById(
+      dto.category_id,
+    );
+    if (!category)
+      throw new NotFoundException(`Category #${dto.category_id} not found`);
 
     // Kiểm tra tên trùng trong cùng category
-    const siblings = await this.product_lines_repository.findByCategoryId(dto.category_id);
+    const siblings = await this.product_lines_repository.findByCategoryId(
+      dto.category_id,
+    );
     const nameTaken = siblings.some(
       (pl) => pl.name.toLowerCase() === dto.name.toLowerCase(),
     );
@@ -69,8 +74,10 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
    * Dùng cho endpoint GET /products/:id
    */
   async getProductLineDetail(id: number): Promise<ProductLine> {
-    const productLine = await this.product_lines_repository.findByIdWithRelations(id);
-    if (!productLine) throw new NotFoundException(`Product line #${id} not found`);
+    const productLine =
+      await this.product_lines_repository.findByIdWithRelations(id);
+    if (!productLine)
+      throw new NotFoundException(`Product line #${id} not found`);
     return productLine;
   }
 
@@ -78,14 +85,21 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
    * Cập nhật thông tin ProductLine.
    * Validate: tồn tại, category_id hợp lệ (nếu thay đổi).
    */
-  async updateProductLine(id: number, dto: UpdateProductLineDto): Promise<ProductLine> {
+  async updateProductLine(
+    id: number,
+    dto: UpdateProductLineDto,
+  ): Promise<ProductLine> {
     const productLine = await this.product_lines_repository.findOneById(id);
-    if (!productLine) throw new NotFoundException(`Product line #${id} not found`);
+    if (!productLine)
+      throw new NotFoundException(`Product line #${id} not found`);
 
     // Validate category_id mới nếu có thay đổi
     if (dto.category_id && dto.category_id !== productLine.category_id) {
-      const category = await this.categories_repository.findOneById(dto.category_id);
-      if (!category) throw new NotFoundException(`Category #${dto.category_id} not found`);
+      const category = await this.categories_repository.findOneById(
+        dto.category_id,
+      );
+      if (!category)
+        throw new NotFoundException(`Category #${dto.category_id} not found`);
     }
 
     return this.product_lines_repository.update(id, dto);
@@ -96,7 +110,8 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
    */
   async deleteProductLine(id: number): Promise<void> {
     const productLine = await this.product_lines_repository.findOneById(id);
-    if (!productLine) throw new NotFoundException(`Product line #${id} not found`);
+    if (!productLine)
+      throw new NotFoundException(`Product line #${id} not found`);
     await this.product_lines_repository.softDelete(id);
   }
 }

@@ -21,7 +21,10 @@ import { ProductsController } from './products.controller';
 import { ProductImagesController } from './product-images.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, ProductLine, Product, ProductImage]), AdminsModule],
+  imports: [
+    TypeOrmModule.forFeature([Category, ProductLine, Product, ProductImage]),
+    AdminsModule,
+  ],
   controllers: [
     CategoriesController,
     ProductLinesController,
@@ -40,11 +43,25 @@ import { ProductImagesController } from './product-images.controller';
     ProductImagesService,
 
     // ── Repositories (token string để @Inject() trong Service) ──
-    { provide: 'CategoriesRepositoryInterface', useClass: CategoriesRepository },
-    { provide: 'ProductLinesRepositoryInterface', useClass: ProductLinesRepository },
+    {
+      provide: 'CategoriesRepositoryInterface',
+      useClass: CategoriesRepository,
+    },
+    {
+      provide: 'ProductLinesRepositoryInterface',
+      useClass: ProductLinesRepository,
+    },
     { provide: 'ProductsRepositoryInterface', useClass: ProductsRepository },
-    { provide: 'ProductImagesRepositoryInterface', useClass: ProductImagesRepository },
+    {
+      provide: 'ProductImagesRepositoryInterface',
+      useClass: ProductImagesRepository,
+    },
   ],
-  exports: [CategoriesService, ProductLinesService, ProductsService, ProductImagesService],
+  exports: [
+    CategoriesService,
+    ProductLinesService,
+    ProductsService,
+    ProductImagesService,
+  ],
 })
 export class ProductsModule {}

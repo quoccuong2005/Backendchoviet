@@ -11,8 +11,11 @@ export class CloudinaryService {
     return new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream({ folder }, (error, result) => {
-          if (error) return reject(error);
-          if (!result) return reject(new Error('Cloudinary upload failed: result is undefined'));
+          if (error) return reject(new Error(error.message || 'Upload failed'));
+          if (!result)
+            return reject(
+              new Error('Cloudinary upload failed: result is undefined'),
+            );
           resolve(result);
         })
         .end(file.buffer);
@@ -20,11 +23,10 @@ export class CloudinaryService {
   }
 
   async deleteImage(publicId: string): Promise<any> {
-    return new Promise((resolve, reject) => {
-      cloudinary.uploader.destroy(publicId, (error, result) => {
-        if (error) return reject(error);
-        resolve(result);
-      });
-    });
+    try {
+      return await cloudinary.uploader.destroy(publicId);
+    } catch (error: any) {
+      throw new Error(error?.message || 'Failed to delete image');
+    }
   }
 }

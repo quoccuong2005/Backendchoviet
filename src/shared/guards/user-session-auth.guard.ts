@@ -46,7 +46,10 @@ export class UserSessionAuthGuard implements CanActivate {
     }
 
     await Promise.all([
-      this.cacheService.expire(REDIS_KEYS.SESSION(sessionId), REDIS_TTL.SESSION),
+      this.cacheService.expire(
+        REDIS_KEYS.SESSION(sessionId),
+        REDIS_TTL.SESSION,
+      ),
       this.cacheService.expire(profileKey, REDIS_TTL.SESSION),
     ]);
 

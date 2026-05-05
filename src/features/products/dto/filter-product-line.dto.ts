@@ -21,17 +21,28 @@ export class FilterProductLineDto extends PaginationDto {
   @Type(() => Number)
   category_id?: number;
 
-  @ApiPropertyOptional({ example: 'Áo thun', description: 'Search by product name' })
+  @ApiPropertyOptional({
+    example: 'Áo thun',
+    description: 'Search by product name',
+  })
   @IsOptional()
   @IsString()
   keyword?: string;
 
-  @ApiPropertyOptional({ enum: ProductSortField, example: ProductSortField.TOTAL_SOLD, description: 'Sort field' })
+  @ApiPropertyOptional({
+    enum: ProductSortField,
+    example: ProductSortField.TOTAL_SOLD,
+    description: 'Sort field',
+  })
   @IsOptional()
   @IsEnum(ProductSortField)
   sort?: ProductSortField = ProductSortField.ID;
 
-  @ApiPropertyOptional({ enum: SortOrder, example: SortOrder.DESC, description: 'Sort order (ASC/DESC)' })
+  @ApiPropertyOptional({
+    enum: SortOrder,
+    example: SortOrder.DESC,
+    description: 'Sort order (ASC/DESC)',
+  })
   @IsOptional()
   @IsEnum(SortOrder)
   order?: SortOrder = SortOrder.DESC;

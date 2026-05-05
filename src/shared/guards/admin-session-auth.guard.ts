@@ -43,7 +43,10 @@ export class AdminSessionAuthGuard implements CanActivate {
     }
 
     // Extend TTL for session key (sliding expiry)
-    await this.cacheService.expire(REDIS_KEYS.SESSION(sessionId), REDIS_TTL.SESSION);
+    await this.cacheService.expire(
+      REDIS_KEYS.SESSION(sessionId),
+      REDIS_TTL.SESSION,
+    );
 
     // Load admin with role + permissions from DB for real-time RBAC
     const admin = await this.adminsService.findByIdWithRole(Number(entityId));

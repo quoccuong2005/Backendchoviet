@@ -7,7 +7,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiConsumes, ApiHeader, ApiOperation, ApiTags, ApiBody } from '@nestjs/swagger';
+import {
+  ApiConsumes,
+  ApiHeader,
+  ApiOperation,
+  ApiTags,
+  ApiBody,
+} from '@nestjs/swagger';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 import { CloudinaryService } from './cloudinary.service';
@@ -18,7 +24,11 @@ export class CloudinaryController {
   constructor(private readonly cloudinaryService: CloudinaryService) {}
 
   @ApiOperation({ summary: 'Upload an image and get URL (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Image uploaded successfully')
   @UseGuards(AdminSessionAuthGuard)
   @ApiConsumes('multipart/form-data')
