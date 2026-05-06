@@ -16,6 +16,7 @@ import {
 } from '@nestjs/swagger';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
+import { UserSessionAuthGuard } from '@/shared/guards/user-session-auth.guard';
 import { CloudinaryService } from './cloudinary.service';
 
 @ApiTags('Upload')
@@ -30,7 +31,7 @@ export class CloudinaryController {
     required: true,
   })
   @ResponseMessage('Image uploaded successfully')
-  @UseGuards(AdminSessionAuthGuard)
+  @UseGuards(UserSessionAuthGuard)
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
