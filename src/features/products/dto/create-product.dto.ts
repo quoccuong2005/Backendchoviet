@@ -15,6 +15,14 @@ export class CreateProductDto {
   @IsNotEmpty()
   name: string;
 
+  @ApiPropertyOptional({
+    example:
+      'https://res.cloudinary.com/example/image/upload/v1/ecommerce/product.png',
+  })
+  @IsOptional()
+  @IsString()
+  image_url?: string;
+
   @ApiProperty({ example: 'SKU-IP15-128-BLACK' })
   @IsString()
   @IsNotEmpty()

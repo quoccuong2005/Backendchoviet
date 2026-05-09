@@ -19,6 +19,9 @@ export class Product extends BaseEntity {
   @Column({ length: 255 })
   name: string;
 
+  @Column({ length: 2048, nullable: true })
+  image_url?: string;
+
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   price: number;
 

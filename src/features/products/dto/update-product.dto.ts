@@ -22,6 +22,14 @@ export class UpdateProductDto {
   @IsString()
   sku?: string;
 
+  @ApiPropertyOptional({
+    example:
+      'https://res.cloudinary.com/example/image/upload/v1/ecommerce/product.png',
+  })
+  @IsOptional()
+  @IsString()
+  image_url?: string;
+
   @ApiPropertyOptional({ example: 19990000 })
   @Type(() => Number)
   @IsOptional()

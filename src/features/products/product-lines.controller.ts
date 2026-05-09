@@ -16,7 +16,7 @@ import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { Public } from '@/shared/decorators/public.decorator';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
-import { PaginationDto } from '@/shared/dto/pagination.dto';
+import { buildPaginationResponse } from '@/shared/utils/pagination.util';
 import { ProductLinesService } from './product-lines.service';
 import { CreateProductLineDto } from './dto/create-product-line.dto';
 import { UpdateProductLineDto } from './dto/update-product-line.dto';
@@ -52,11 +52,14 @@ export class ProductLinesController {
   @ResponseMessage('Product lines retrieved successfully')
   @Public()
   @Get()
-  findAll(@Query() filters: FilterProductLineDto) {
-    return this.productLinesService.getListWithFilters(filters);
+  async findAll(@Query() filters: FilterProductLineDto) {
+    const { data, total } = await this.productLinesService.getListWithFilters(
+      filters,
+    );
+
+    return buildPaginationResponse(filters, { items: data, count: total });
   }
 
-  // GET /products/:id — Trả về chi tiết kèm variants + images
   @ApiOperation({ summary: 'Get product line detail with variants and images' })
   @ResponseMessage('Product line retrieved successfully')
   @Public()
@@ -98,7 +101,6 @@ export class ProductLinesController {
     return this.productLinesService.updateProductLine(id, dto);
   }
 
-  // DELETE /admin/products/:id
   @ApiOperation({ summary: 'Delete product line (Admin)' })
   @ApiHeader({
     name: 'x-auth-signature',

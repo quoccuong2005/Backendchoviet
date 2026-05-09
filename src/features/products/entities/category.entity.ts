@@ -7,6 +7,9 @@ export class Category extends BaseEntity {
   @Column({ length: 255, unique: true })
   name: string;
 
+  @Column({ length: 255, nullable: true })
+  image_url?: string;
+
   @OneToMany(() => ProductLine, (productLine) => productLine.category)
   product_lines?: ProductLine[];
 }
