@@ -6,4 +6,9 @@ export class UpdateCategoryDto {
   @IsOptional()
   @IsString()
   name?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/image.png' })
+  @IsOptional()
+  @IsString()
+  image_url?: string;
 }

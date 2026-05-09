@@ -24,13 +24,25 @@ export class ProductLinesRepository
    * Dùng cho endpoint GET /products/:id
    */
   async findByIdWithRelations(id: number): Promise<ProductLine | null> {
-    return this.productLinesRepo.findOne({
-      where: { id },
-      relations: ['category', 'products', 'images'],
-      order: {
-        images: { sort_order: 'ASC' },
-      },
-    });
+    const productLine = await this.productLinesRepo
+      .createQueryBuilder('pl')
+      .leftJoinAndSelect('pl.category', 'category')
+      .leftJoinAndSelect('pl.products', 'products')
+      .leftJoin('pl.images', 'images')
+      .addSelect(['images.id', 'images.url', 'images.sort_order'])
+      .where('pl.id = :id', { id })
+      .orderBy('images.sort_order', 'ASC')
+      .getOne();
+
+    if (!productLine) return null;
+
+    return {
+      ...productLine,
+      images: productLine.images?.map((image) => ({
+        url: image.url,
+        sort_order: image.sort_order,
+      })),
+    } as ProductLine;
   }
 
   /**
@@ -53,8 +65,9 @@ export class ProductLinesRepository
     const query = this.productLinesRepo
       .createQueryBuilder('pl')
       // Lấy thêm relations để FE có thể hiển thị ảnh đại diện và đếm số variants
-      .leftJoinAndSelect('pl.images', 'images')
-      .leftJoinAndSelect('pl.products', 'products');
+      .leftJoin('pl.images', 'images')
+      .addSelect(['images.id', 'images.url', 'images.sort_order']);
+    // .leftJoinAndSelect('pl.products', 'products');
 
     // Lọc theo category
     if (filters.category_id) {
@@ -84,6 +97,14 @@ export class ProductLinesRepository
 
     const [data, total] = await query.getManyAndCount();
 
-    return { data, total };
+    const trimmed = data.map((productLine) => ({
+      ...productLine,
+      images: productLine.images?.map((image) => ({
+        url: image.url,
+        sort_order: image.sort_order,
+      })),
+    }));
+
+    return { data: trimmed as ProductLine[], total };
   }
 }

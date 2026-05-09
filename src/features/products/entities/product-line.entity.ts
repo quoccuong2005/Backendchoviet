@@ -21,6 +21,9 @@ export class ProductLine extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   description?: string;
 
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  display_price?: number;
+
   @Column({ type: 'int', default: 0 })
   view_count: number;
 

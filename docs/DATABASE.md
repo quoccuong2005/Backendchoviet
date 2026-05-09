@@ -92,6 +92,7 @@
 | category_id | INT | FK → Category |
 | name | VARCHAR(255) | NOT NULL |
 | description | TEXT | nullable |
+| display_price | DECIMAL(12,2) | nullable |
 | view_count | INT | DEFAULT 0 — periodically synced from Redis |
 | total_sold | INT | DEFAULT 0 — periodically synced from Redis |
 | rate_total | FLOAT | DEFAULT 0 — periodically synced from Redis |
@@ -103,6 +104,7 @@
 | product_id | INT | PK |
 | product_line_id | INT | FK → ProductLine |
 | sku | VARCHAR(100) | UNIQUE |
+| image_url | VARCHAR(2048) | nullable |
 | price | DECIMAL(12,2) | NOT NULL |
 | stock | INT | NOT NULL, DEFAULT 0 |
 | updated_at | DATETIME | NOT NULL — tracks price/stock mutations for audit |

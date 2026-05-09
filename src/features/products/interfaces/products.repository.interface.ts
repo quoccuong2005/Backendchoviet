@@ -19,4 +19,9 @@ export interface ProductsRepositoryInterface extends BaseRepositoryInterface<Pro
    * Tìm tất cả Product thuộc một ProductLine
    */
   findByProductLineId(productLineId: number): Promise<Product[]>;
+
+  /**
+   * Tìm nhiều Product theo danh sách ID (dùng cho GET /cart)
+   */
+  findByIds(ids: number[]): Promise<Product[]>;
 }

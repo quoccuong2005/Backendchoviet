@@ -43,4 +43,5 @@ export const REDIS_TTL = {
   RATE_LIMIT: 60, // 1 minute
   SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
   USER_SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
+  CART: 30 * 24 * 60 * 60, // 30 days (sliding — reset on every interaction)
 } as const;

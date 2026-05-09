@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { BaseRepositoryAbstract } from '@/shared/base/base.abstract.repository';
 import { Product } from './entities/product.entity';
 import { ProductsRepositoryInterface } from './interfaces/products.repository.interface';
@@ -35,5 +35,14 @@ export class ProductsRepository
       where: { product_line_id: productLineId },
       order: { id: 'ASC' },
     });
+  }
+
+  /**
+   * Lấy nhiều Product theo danh sách ID trong một query (dùng cho GET /cart).
+   * TypeORM tự lọc soft-delete.
+   */
+  async findByIds(ids: number[]): Promise<Product[]> {
+    if (ids.length === 0) return [];
+    return this.productsRepo.find({ where: { id: In(ids) } });
   }
 }

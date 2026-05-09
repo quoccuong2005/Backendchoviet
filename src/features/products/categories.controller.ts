@@ -17,29 +17,29 @@ import { ResponseMessage } from '@/shared/decorators/customize';
 import { Public } from '@/shared/decorators/public.decorator';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 import { PaginationDto } from '@/shared/dto/pagination.dto';
+import { buildPaginationResponse } from '@/shared/utils/pagination.util';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 
 @ApiTags('Categories')
 @Controller('categories')
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
-  // ─────────────────────────────────────────────────────────────
-  // PUBLIC ROUTES — Không cần xác thực
-  // ─────────────────────────────────────────────────────────────
-
   @ApiOperation({ summary: 'Get all categories' })
   @ResponseMessage('Categories retrieved successfully')
   @Public()
   @Get()
-  findAll(@Query() pagination: PaginationDto) {
-    return this.categoriesService.findAll(undefined, {
+  async findAll(@Query() pagination: PaginationDto) {
+    const result = await this.categoriesService.findAll(undefined, {
       skip: pagination.skip,
-      take: pagination.limit,
+      take: pagination.limit ?? 10,
       order: { id: 'ASC' },
     });
+
+    return buildPaginationResponse(pagination, result);
   }
 
   @ApiOperation({ summary: 'Get category by ID' })
@@ -55,9 +55,13 @@ export class CategoriesController {
   // ─────────────────────────────────────────────────────────────
 
   @ApiOperation({ summary: 'Create new category (Admin)' })
-  // @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Category created successfully')
-  // @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Post()
   create(@Body() dto: CreateCategoryDto) {
     return this.categoriesService.createCategory(dto);
@@ -70,7 +74,7 @@ export class CategoriesController {
     required: true,
   })
   @ResponseMessage('Category updated successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -86,7 +90,7 @@ export class CategoriesController {
     required: true,
   })
   @ResponseMessage('Category deleted successfully')
-  @UseGuards(SessionAuthGuard)
+  @UseGuards(AdminSessionAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {

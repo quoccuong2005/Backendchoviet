@@ -59,7 +59,12 @@ export class AddressesService extends BaseServiceAbstract<Address> {
     // nếu có is_def thì set lại cái mới
     return this.addresses_repository.update(id, {
       ...dto,
-      is_default: dto.is_default === true ? 1 : dto.is_default === false ? 0 : address.is_default,
+      is_default:
+        dto.is_default === true
+          ? 1
+          : dto.is_default === false
+            ? 0
+            : address.is_default,
     } as Partial<Address>);
   }
 
