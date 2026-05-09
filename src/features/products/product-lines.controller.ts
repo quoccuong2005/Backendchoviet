@@ -53,9 +53,8 @@ export class ProductLinesController {
   @Public()
   @Get()
   async findAll(@Query() filters: FilterProductLineDto) {
-    const { data, total } = await this.productLinesService.getListWithFilters(
-      filters,
-    );
+    const { data, total } =
+      await this.productLinesService.getListWithFilters(filters);
 
     return buildPaginationResponse(filters, { items: data, count: total });
   }

@@ -55,7 +55,11 @@ export class CategoriesController {
   // ─────────────────────────────────────────────────────────────
 
   @ApiOperation({ summary: 'Create new category (Admin)' })
-  @ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+  @ApiHeader({
+    name: 'x-auth-signature',
+    description: 'Session ID',
+    required: true,
+  })
   @ResponseMessage('Category created successfully')
   @UseGuards(AdminSessionAuthGuard)
   @Post()

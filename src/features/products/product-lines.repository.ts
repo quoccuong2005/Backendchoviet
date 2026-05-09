@@ -66,8 +66,8 @@ export class ProductLinesRepository
       .createQueryBuilder('pl')
       // Lấy thêm relations để FE có thể hiển thị ảnh đại diện và đếm số variants
       .leftJoin('pl.images', 'images')
-      .addSelect(['images.id', 'images.url', 'images.sort_order'])
-      // .leftJoinAndSelect('pl.products', 'products');
+      .addSelect(['images.id', 'images.url', 'images.sort_order']);
+    // .leftJoinAndSelect('pl.products', 'products');
 
     // Lọc theo category
     if (filters.category_id) {
