@@ -10,13 +10,19 @@ export const ROLES = {
 } as const;
 
 export const ORDER_STATUS = {
-  PENDING: 'pending',
+  PENDING_PAYMENT: 'pending_payment',
+  PAID: 'paid',
   CONFIRMED: 'confirmed',
   SHIPPING: 'shipping',
   DELIVERED: 'delivered',
+  COMPLETED: 'completed',
   CANCELLED: 'cancelled',
+  RETURN_REQUESTED: 'return_requested',
   RETURNED: 'returned',
+  REFUNDED: 'refunded',
 } as const;
+
+export type OrderStatus = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
 
 export const PAYMENT_STATUS = {
   PENDING: 'pending',
