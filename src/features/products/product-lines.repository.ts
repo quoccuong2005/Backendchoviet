@@ -107,4 +107,8 @@ export class ProductLinesRepository
 
     return { data: trimmed as ProductLine[], total };
   }
+
+  async incrementViewCount(id: number): Promise<void> {
+    await this.productLinesRepo.increment({ id }, 'view_count', 1);
+  }
 }

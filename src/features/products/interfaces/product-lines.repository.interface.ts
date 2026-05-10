@@ -27,4 +27,6 @@ export interface ProductLinesRepositoryInterface extends BaseRepositoryInterface
   findAllWithFilters(
     filters: FilterProductLineDto,
   ): Promise<{ data: ProductLine[]; total: number }>;
+
+  incrementViewCount(id: number): Promise<void>;
 }
