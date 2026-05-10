@@ -76,20 +76,24 @@ export class CartService {
 
   /**
    * Lấy toàn bộ nội dung giỏ hàng.
+   * Thứ tự items = thứ tự thêm vào giỏ (sort by added_at).
    *
    * Edge cases:
    *  - Giỏ trống → { items: [], total_price: 0 }.
-   *  - Sản phẩm bị xóa trong MySQL (orphaned) → tự HDEL khỏi Redis.
+   *  - Sản phẩm bị xóa trong MySQL (orphaned) → tự xóa khỏi Redis.
    */
   async getCart(userId: number): Promise<CartResponse> {
-    // 1. Lấy raw data từ Redis
-    const redisData = await this.cartRedis.getAll(userId);
-    if (!redisData) return { items: [], total_price: 0 };
+    // 1. Lấy danh sách CartItemPayload từ Redis (đã sort theo added_at)
+    const redisItems = await this.cartRedis.getAll(userId);
+    if (!redisItems) return { items: [], total_price: 0 };
 
-    // 2. Lấy danh sách product_id
-    const productIds = Object.keys(redisData).map(Number);
+    // 2. Build map { product_id → payload } để tra nhanh
+    const qtyMap = new Map<number, number>(
+      redisItems.map((item) => [item.product_id, item.quantity]),
+    );
 
     // 3. Query MySQL một lần duy nhất
+    const productIds = [...qtyMap.keys()];
     const products = await this.products_repository.findByIds(productIds);
 
     // 4. Dọn dẹp sản phẩm mồ côi (có trong Redis nhưng không còn trong MySQL)
@@ -99,20 +103,23 @@ export class CartService {
       await this.cartRedis.removeItems(userId, orphanIds);
     }
 
-    // 5. Build response
-    const items: CartItem[] = products.map((product) => {
-      const quantity = parseInt(redisData[String(product.id)], 10);
-      const price = Number(product.price);
-      return {
-        product_id: product.id,
-        name: product.name,
-        image_url: product.image_url ?? null,
-        price,
-        quantity,
-        subtotal: price * quantity,
-        is_available: product.stock > 0,
-      };
-    });
+    // 5. Build response — duyệt theo redisItems để giữ thứ tự added_at
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const items: CartItem[] = redisItems
+      .filter((redisItem) => productMap.has(redisItem.product_id))
+      .map((redisItem) => {
+        const product = productMap.get(redisItem.product_id)!;
+        const price = Number(product.price);
+        return {
+          product_id: product.id,
+          name: product.name,
+          image_url: product.image_url ?? null,
+          price,
+          quantity: redisItem.quantity,
+          subtotal: price * redisItem.quantity,
+          is_available: product.stock > 0,
+        };
+      });
 
     const total_price = items.reduce((sum, item) => sum + item.subtotal, 0);
 

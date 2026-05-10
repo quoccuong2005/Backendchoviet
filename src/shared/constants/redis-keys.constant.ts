@@ -22,6 +22,8 @@ export const REDIS_KEYS = {
 
   // Cart
   CART: (userId: number) => `cart:${userId}`,
+  CART_ITEM: (userId: number, productId: number) =>
+    `cart:${userId}:${productId}`,
 
   // Rate limiting
   RATE_LIMIT: (ip: string, endpoint: string) => `rate_limit:${ip}:${endpoint}`,

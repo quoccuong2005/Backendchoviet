@@ -90,4 +90,16 @@ export class CacheService {
   async decr(key: string): Promise<number> {
     return this.redis.decr(key);
   }
+
+  async sadd(key: string, ...members: string[]): Promise<void> {
+    await this.redis.sadd(key, ...members);
+  }
+
+  async smembers(key: string): Promise<string[]> {
+    return this.redis.smembers(key);
+  }
+
+  async srem(key: string, member: string): Promise<void> {
+    await this.redis.srem(key, member);
+  }
 }
