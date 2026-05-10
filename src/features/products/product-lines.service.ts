@@ -78,6 +78,8 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
       await this.product_lines_repository.findByIdWithRelations(id);
     if (!productLine)
       throw new NotFoundException(`Product line #${id} not found`);
+    await this.product_lines_repository.incrementViewCount(id);
+
     return productLine;
   }
 
