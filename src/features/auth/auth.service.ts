@@ -26,12 +26,16 @@ export class AuthService {
     private readonly cacheService: CacheService,
   ) {}
 
-  async register(dto: RegisterDto): Promise<User> {
-    return this.usersService.createUser(dto);
+  async register(dto: RegisterDto): Promise<SessionResponse> {
+    const user = await this.usersService.createUser(dto);
+    const sessionId = await this.createSession(user);
+    return { sessionId, user };
   }
 
-  async registerAdmin(dto: RegisterAdminDto): Promise<Admin> {
-    return this.adminsService.createAdmin(dto);
+  async registerAdmin(dto: RegisterAdminDto): Promise<SessionResponse> {
+    const admin = await this.adminsService.createAdmin(dto);
+    const sessionId = await this.createSession(admin, 'admin');
+    return { sessionId, user: admin as unknown as User };
   }
 
   async login(dto: LoginDto): Promise<SessionResponse> {
