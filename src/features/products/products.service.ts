@@ -106,6 +106,13 @@ export class ProductsService extends BaseServiceAbstract<Product> {
   }
 
   /**
+   * Lấy nhiều Product theo danh sách ID (dùng cho Orders checkout)
+   */
+  async findByIds(ids: number[]): Promise<Product[]> {
+    return this.products_repository.findByIds(ids);
+  }
+
+  /**
    * Xóa mềm Product theo id
    */
   async deleteProduct(id: number): Promise<void> {

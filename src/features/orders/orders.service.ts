@@ -1,0 +1,238 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
+import { ORDER_STATUS, OrderStatus } from '@/shared/constants/app.constant';
+import { ERROR_CODES } from '@/shared/constants/error-codes.constant';
+import { AddressesService } from '@/features/addresses/addresses.service';
+import { ProductsService } from '@/features/products/products.service';
+import { Product } from '@/features/products/entities/product.entity';
+import { Order } from './entities/order.entity';
+import { OrderItem } from './entities/order-item.entity';
+import type { OrdersRepositoryInterface } from './interfaces/orders.repository.interface';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { CancelOrderDto } from './dto/cancel-order.dto';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { assertTransition } from './utils/order-state-machine';
+
+@Injectable()
+export class OrdersService extends BaseServiceAbstract<Order> {
+  constructor(
+    @Inject('OrdersRepositoryInterface')
+    private readonly orders_repository: OrdersRepositoryInterface,
+    private readonly addressesService: AddressesService,
+    private readonly productsService: ProductsService,
+    @InjectDataSource() private readonly dataSource: DataSource,
+  ) {
+    super(orders_repository);
+  }
+
+  async createOrder(
+    userId: number,
+    dto: CreateOrderDto,
+  ): Promise<{ order: Order; paymentUrl?: string }> {
+    // 1. Validate địa chỉ — throws 404/403 nếu không hợp lệ
+    const address = await this.addressesService.findOneByUser(
+      dto.address_id,
+      userId,
+    );
+
+    // 2. Load và validate sản phẩm
+    const productIds = dto.items.map((i) => i.product_id);
+    const products = await this.productsService.findByIds(productIds);
+
+    // Kiểm tra tất cả product_id đều tồn tại
+    for (const item of dto.items) {
+      const product = products.find((p) => p.id === item.product_id);
+      if (!product) {
+        throw new NotFoundException(`Product #${item.product_id} not found`);
+      }
+      if (product.stock < item.quantity) {
+        throw new BadRequestException({
+          message: `Product "${product.name}" không đủ hàng (còn ${product.stock}, cần ${item.quantity})`,
+          error: ERROR_CODES.PRODUCT_INSUFFICIENT_STOCK,
+        });
+      }
+    }
+
+    // 3. Transaction: tạo Order + OrderItems + trừ stock
+    const order = await this.dataSource.transaction(async (manager) => {
+      // Tính tiền
+      const subtotal = dto.items.reduce((sum, item) => {
+        const product = products.find((p) => p.id === item.product_id)!;
+        return sum + Number(product.price) * item.quantity;
+      }, 0);
+
+      // Tạo Order (snapshot địa chỉ)
+      const newOrder = manager.create(Order, {
+        user_id: userId,
+        status: ORDER_STATUS.PENDING_PAYMENT,
+        subtotal,
+        shipping_fee: 0,
+        total_amount: subtotal,
+        recipient_name: address.recipient_name,
+        phone: address.phone,
+        province: address.province,
+        district: address.district,
+        ward: address.ward,
+        street: address.street,
+        payment_method: dto.payment_method,
+      });
+      const savedOrder = await manager.save(Order, newOrder);
+
+      // Tạo OrderItems (snapshot giá + tên + sku)
+      const orderItems = dto.items.map((item) => {
+        const product = products.find((p) => p.id === item.product_id)!;
+        return manager.create(OrderItem, {
+          order_id: savedOrder.id,
+          product_id: product.id,
+          product_name: product.name,
+          sku: product.sku,
+          unit_price: Number(product.price),
+          quantity: item.quantity,
+          subtotal: Number(product.price) * item.quantity,
+        });
+      });
+      await manager.save(OrderItem, orderItems);
+
+      // Trừ stock từng sản phẩm
+      for (const item of dto.items) {
+        await manager.decrement(
+          Product,
+          { id: item.product_id },
+          'stock',
+          item.quantity,
+        );
+      }
+
+      return savedOrder;
+    });
+
+    // 4. Load lại order kèm items để trả về
+    const fullOrder = await this.orders_repository.findOneByIdWithItems(
+      order.id,
+    );
+
+    return { order: fullOrder as Order };
+  }
+
+  async findOneByIdWithItems(id: number): Promise<Order> {
+    const order = await this.orders_repository.findOneByIdWithItems(id);
+    if (!order) throw new NotFoundException(`Order #${id} not found`);
+    return order;
+  }
+
+  async getMyOrders(userId: number): Promise<Order[]> {
+    return this.orders_repository.findByUser(userId);
+  }
+
+  async getOrderDetail(id: number, userId: number): Promise<Order> {
+    const order = await this.orders_repository.findOneByIdWithItems(id);
+    if (!order) throw new NotFoundException(`Order #${id} not found`);
+    if (order.user_id !== userId) throw new ForbiddenException();
+    return order;
+  }
+
+  async cancelByUser(
+    id: number,
+    userId: number,
+    dto: CancelOrderDto,
+  ): Promise<Order> {
+    const order = await this.orders_repository.findOneById(id);
+    if (!order) throw new NotFoundException(`Order #${id} not found`);
+    if (order.user_id !== userId) throw new ForbiddenException();
+
+    assertTransition(order.status, ORDER_STATUS.CANCELLED);
+
+    // Hoàn stock
+    const items = (await this.orders_repository.findOneByIdWithItems(id))
+      ?.items ?? [];
+    await this.dataSource.transaction(async (manager) => {
+      for (const item of items) {
+        await manager.increment(
+          Product,
+          { id: item.product_id },
+          'stock',
+          item.quantity,
+        );
+      }
+      await manager.update(Order, id, {
+        status: ORDER_STATUS.CANCELLED,
+        cancel_reason: dto.cancel_reason,
+      });
+    });
+
+    return this.orders_repository.findOneById(id) as Promise<Order>;
+  }
+
+  async completeByUser(id: number, userId: number): Promise<Order> {
+    const order = await this.orders_repository.findOneById(id);
+    if (!order) throw new NotFoundException(`Order #${id} not found`);
+    if (order.user_id !== userId) throw new ForbiddenException();
+
+    assertTransition(order.status, ORDER_STATUS.COMPLETED);
+
+    return this.orders_repository.update(id, {
+      status: ORDER_STATUS.COMPLETED,
+      completed_at: new Date(),
+    } as Partial<Order>);
+  }
+
+  async markPaid(orderId: number, paidAt: Date): Promise<void> {
+    const order = await this.orders_repository.findOneById(orderId);
+    if (!order) throw new NotFoundException(`Order #${orderId} not found`);
+
+    assertTransition(order.status, ORDER_STATUS.PAID);
+
+    await this.orders_repository.update(orderId, {
+      status: ORDER_STATUS.PAID,
+      paid_at: paidAt,
+    } as Partial<Order>);
+  }
+
+  async markCancelledBySystem(orderId: number, reason: string): Promise<void> {
+    const order = await this.orders_repository.findOneByIdWithItems(orderId);
+    if (!order) return;
+    if (order.status !== ORDER_STATUS.PENDING_PAYMENT) return;
+
+    await this.dataSource.transaction(async (manager) => {
+      for (const item of order.items ?? []) {
+        await manager.increment(
+          Product,
+          { id: item.product_id },
+          'stock',
+          item.quantity,
+        );
+      }
+      await manager.update(Order, orderId, {
+        status: ORDER_STATUS.CANCELLED,
+        cancel_reason: reason,
+      });
+    });
+  }
+
+  async updateStatusByAdmin(
+    id: number,
+    dto: UpdateOrderStatusDto,
+  ): Promise<Order> {
+    const order = await this.orders_repository.findOneById(id);
+    if (!order) throw new NotFoundException(`Order #${id} not found`);
+
+    assertTransition(order.status, dto.status as OrderStatus);
+
+    const update: Partial<Order> = { status: dto.status as OrderStatus };
+
+    if (dto.cancel_reason) update.cancel_reason = dto.cancel_reason;
+    if (dto.status === ORDER_STATUS.DELIVERED) update.delivered_at = new Date();
+    if (dto.status === ORDER_STATUS.COMPLETED)
+      update.completed_at = new Date();
+
+    return this.orders_repository.update(id, update);
+  }
+}

@@ -1,6 +1,7 @@
 import { NestFactory, Reflector } from '@nestjs/core';
 import {
   ClassSerializerInterceptor,
+  RequestMethod,
   ValidationPipe,
   VersioningType,
 } from '@nestjs/common';
@@ -44,7 +45,9 @@ async function bootstrap() {
 
   app.enableCors();
 
-  app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api', {
+    exclude: [{ path: 'vnp_return', method: RequestMethod.GET }],
+  });
   app.enableVersioning({
     type: VersioningType.URI,
     // NestJS mặc định đã có prefix: 'v' rồi nên không cần khai báo
