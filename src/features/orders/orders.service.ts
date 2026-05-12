@@ -8,10 +8,11 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
-import { ORDER_STATUS, OrderStatus } from '@/shared/constants/app.constant';
+import { ORDER_STATUS, OrderStatus, PAYMENT_METHOD } from '@/shared/constants/app.constant';
 import { ERROR_CODES } from '@/shared/constants/error-codes.constant';
 import { AddressesService } from '@/features/addresses/addresses.service';
 import { ProductsService } from '@/features/products/products.service';
+import { VnpayService } from '@/features/payments/vnpay.service';
 import { Product } from '@/features/products/entities/product.entity';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
@@ -28,6 +29,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     private readonly orders_repository: OrdersRepositoryInterface,
     private readonly addressesService: AddressesService,
     private readonly productsService: ProductsService,
+    private readonly vnpayService: VnpayService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {
     super(orders_repository);
@@ -36,6 +38,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
   async createOrder(
     userId: number,
     dto: CreateOrderDto,
+    ipAddr: string,
   ): Promise<{ order: Order; paymentUrl?: string }> {
     // 1. Validate địa chỉ — throws 404/403 nếu không hợp lệ
     const address = await this.addressesService.findOneByUser(
@@ -86,7 +89,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
       });
       const savedOrder = await manager.save(Order, newOrder);
 
-      // Tạo OrderItems (snapshot giá + tên + sku)
+      // Tạo OrderItems (snapshot giá + tên + sku + ảnh)
       const orderItems = dto.items.map((item) => {
         const product = products.find((p) => p.id === item.product_id)!;
         return manager.create(OrderItem, {
@@ -94,6 +97,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
           product_id: product.id,
           product_name: product.name,
           sku: product.sku,
+          image_url: product.image_url ?? undefined,
           unit_price: Number(product.price),
           quantity: item.quantity,
           subtotal: Number(product.price) * item.quantity,
@@ -119,7 +123,17 @@ export class OrdersService extends BaseServiceAbstract<Order> {
       order.id,
     );
 
-    return { order: fullOrder as Order };
+    // 5. Sinh payment URL nếu thanh toán online
+    let paymentUrl: string | undefined;
+    if (dto.payment_method === PAYMENT_METHOD.VNPAY) {
+      paymentUrl = this.vnpayService.createPaymentUrl({
+        orderId: order.id,
+        amount: order.total_amount,
+        ipAddr,
+      });
+    }
+
+    return { order: fullOrder as Order, paymentUrl };
   }
 
   async findOneByIdWithItems(id: number): Promise<Order> {

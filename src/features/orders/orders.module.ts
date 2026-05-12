@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminsModule } from '@/features/admins/admins.module';
 import { AddressesModule } from '@/features/addresses/addresses.module';
 import { ProductsModule } from '@/features/products/products.module';
+import { VnpayService } from '@/features/payments/vnpay.service';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 import { PermissionGuard } from '@/shared/guards/permission.guard';
@@ -24,6 +25,7 @@ import { OrdersAdminController } from './orders.admin.controller';
   controllers: [OrdersController, OrdersAdminController],
   providers: [
     OrdersService,
+    VnpayService,
     { provide: 'OrdersRepositoryInterface', useClass: OrdersRepository },
     { provide: 'OrderItemsRepositoryInterface', useClass: OrderItemsRepository },
     SessionAuthGuard,

@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '@/shared/base/base.entity';
+import { Product } from '@/features/products/entities/product.entity';
 import { Order } from './order.entity';
 
 @Entity('OrderItem')
@@ -14,12 +15,19 @@ export class OrderItem extends BaseEntity {
   @Column()
   product_id: number;
 
+  @ManyToOne(() => Product, { onDelete: 'SET NULL', nullable: true, eager: false })
+  @JoinColumn({ name: 'product_id' })
+  product?: Product;
+
   // Snapshot tại thời điểm checkout
   @Column({ length: 255 })
   product_name: string;
 
   @Column({ length: 100 })
   sku: string;
+
+  @Column({ length: 2048, nullable: true })
+  image_url?: string;
 
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   unit_price: number;

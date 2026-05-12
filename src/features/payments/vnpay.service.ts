@@ -37,6 +37,51 @@ export class VnpayService {
     return responseCode === '00';
   }
 
+  createPaymentUrl(params: {
+    orderId: number;
+    amount: number;
+    ipAddr: string;
+    orderInfo?: string;
+  }): string {
+    const { orderId, amount, ipAddr, orderInfo } = params;
+
+    // VNPay yêu cầu ngày giờ theo múi giờ UTC+7
+    const now = new Date();
+    const utc7 = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const createDate = utc7.toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+
+    const vnpParams: Record<string, string> = {
+      vnp_Version: this.configService.get<string>('VNP_VERSION') ?? '2.1.0',
+      vnp_Command: 'pay',
+      vnp_TmnCode: this.configService.get<string>('VNP_TERMINAL_ID') ?? '',
+      vnp_Amount: String(Math.round(amount) * 100),
+      vnp_CreateDate: createDate,
+      vnp_CurrCode: 'VND',
+      vnp_IpAddr: ipAddr,
+      vnp_Locale: 'vn',
+      vnp_OrderInfo: orderInfo ?? `Thanh toan don hang #${orderId}`,
+      vnp_OrderType: 'other',
+      vnp_ReturnUrl: this.configService.get<string>('VNP_RETURN_URL') ?? '',
+      vnp_TxnRef: `${orderId}_${Date.now()}`,
+    };
+
+    const sortedKeys = Object.keys(vnpParams).sort();
+
+    // Signature dùng raw values (không encode)
+    const signData = sortedKeys.map((k) => `${k}=${vnpParams[k]}`).join('&');
+    const secureHash = createHmac('sha512', this.hashSecret)
+      .update(signData)
+      .digest('hex');
+
+    // URL dùng encoded values
+    const queryString = sortedKeys
+      .map((k) => `${k}=${encodeURIComponent(vnpParams[k])}`)
+      .join('&');
+
+    const baseUrl = this.configService.get<string>('VNP_URL') ?? '';
+    return `${baseUrl}?${queryString}&vnp_SecureHash=${secureHash}`;
+  }
+
   /** Map mã phản hồi VNPay sang message tiếng Việt */
   getResponseMessage(code: string): string {
     const messages: Record<string, string> = {

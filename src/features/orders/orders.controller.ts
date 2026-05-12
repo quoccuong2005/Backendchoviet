@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   ParseIntPipe,
   Post,
@@ -35,8 +36,9 @@ export class OrdersController {
   createOrder(
     @CurrentUser() user: { id: number },
     @Body() dto: CreateOrderDto,
+    @Ip() ip: string,
   ) {
-    return this.ordersService.createOrder(user.id, dto);
+    return this.ordersService.createOrder(user.id, dto, ip);
   }
 
   @ApiOperation({ summary: 'Get my orders' })
