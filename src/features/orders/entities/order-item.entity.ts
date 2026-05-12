@@ -26,9 +26,6 @@ export class OrderItem extends BaseEntity {
   @Column({ length: 100 })
   sku: string;
 
-  @Column({ length: 2048, nullable: true })
-  image_url?: string;
-
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   unit_price: number;
 

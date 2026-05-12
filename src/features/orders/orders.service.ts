@@ -97,7 +97,6 @@ export class OrdersService extends BaseServiceAbstract<Order> {
           product_id: product.id,
           product_name: product.name,
           sku: product.sku,
-          image_url: product.image_url ?? undefined,
           unit_price: Number(product.price),
           quantity: item.quantity,
           subtotal: Number(product.price) * item.quantity,
