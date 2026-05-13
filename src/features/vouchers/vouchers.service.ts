@@ -27,7 +27,6 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     private readonly vouchersRepository: VouchersRepositoryInterface,
     @Inject('UserVouchersRepositoryInterface')
     private readonly userVouchersRepository: UserVouchersRepositoryInterface,
-    @Inject('CacheService')
     private readonly cacheService: CacheService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {
