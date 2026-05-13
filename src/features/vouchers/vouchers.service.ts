@@ -221,4 +221,131 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
       return { ...uv, days_left, is_expired };
     });
   }
+
+  // ── getApplicableVouchers ──────────────────────────────────────────────
+
+  /**
+   * Voucher hợp lệ với đơn hàng hiện tại.
+   * Trả về: applicable[], inapplicable[] kèm reason, available_to_collect_count.
+   */
+  async getApplicableVouchers(
+    userId: number,
+    subtotal: number,
+    categoryIds: number[],
+  ): Promise<{
+    applicable: (UserVoucher & { discount_amount: number })[];
+    inapplicable: (UserVoucher & { reason: string })[];
+    available_to_collect_count: number;
+  }> {
+    const userVouchers = await this.userVouchersRepository.findCollectedByUserWithVouchers(userId);
+    const now = new Date();
+
+    const applicable: (UserVoucher & { discount_amount: number })[] = [];
+    const inapplicable: (UserVoucher & { reason: string })[] = [];
+
+    for (const uv of userVouchers) {
+      const v = uv.voucher!;
+
+      if (!v.is_active || v.end_date < now) {
+        inapplicable.push({ ...uv, reason: 'Voucher đã hết hạn' });
+        continue;
+      }
+      if (Number(subtotal) < Number(v.min_order_amount)) {
+        inapplicable.push({
+          ...uv,
+          reason: `Đơn chưa đạt ${v.min_order_amount}đ tối thiểu`,
+        });
+        continue;
+      }
+      if (v.scope === VOUCHER_SCOPE.CATEGORY && !categoryIds.includes(v.category_id!)) {
+        inapplicable.push({ ...uv, reason: 'Voucher không áp dụng cho sản phẩm này' });
+        continue;
+      }
+
+      const discount_amount = this.calculateDiscount(v, subtotal);
+      applicable.push({ ...uv, discount_amount });
+    }
+
+    // Đếm voucher public user chưa collect còn slot (hint để FE hiển thị)
+    const publicVouchers = await this.vouchersRepository.findPublicActive();
+    const nowCheck = new Date();
+    const collectedIds = userVouchers.map((uv) => uv.voucher_id);
+    const available_to_collect_count = publicVouchers.filter(
+      (v) =>
+        v.start_date <= nowCheck &&
+        v.end_date >= nowCheck &&
+        v.collected_count < v.quantity &&
+        !collectedIds.includes(v.id),
+    ).length;
+
+    return { applicable, inapplicable, available_to_collect_count };
+  }
+
+  // ── previewDiscount ────────────────────────────────────────────────────
+
+  /**
+   * Preview discount — không ghi DB.
+   * FE dùng để hiển thị số tiền giảm trước khi confirm đặt hàng.
+   */
+  async previewDiscount(
+    userId: number,
+    voucherId: number,
+    subtotal: number,
+    categoryIds: number[],
+  ): Promise<{ discount_amount: number; total_after: number }> {
+    const voucher = await this.validateVoucherForOrder(voucherId, userId, subtotal, categoryIds);
+    const discount_amount = this.calculateDiscount(voucher, subtotal);
+    return { discount_amount, total_after: Number(subtotal) - discount_amount };
+  }
+
+  // ── refundVoucher ──────────────────────────────────────────────────────
+
+  /**
+   * Hoàn lại voucher khi order bị huỷ.
+   * Gọi từ OrdersService.cancelOrder().
+   */
+  async refundVoucher(orderId: number): Promise<void> {
+    await this.userVouchersRepository.refundByOrderId(orderId);
+  }
+
+  // ── Admin methods ──────────────────────────────────────────────────────
+
+  /**
+   * Get all vouchers (admin).
+   */
+  async adminGetVouchers(): Promise<Voucher[]> {
+    const { items } = await this.vouchersRepository.findAll();
+    return items;
+  }
+
+  /**
+   * Create voucher (admin).
+   */
+  async adminCreateVoucher(dto: CreateVoucherDto): Promise<Voucher> {
+    return this.vouchersRepository.create({
+      ...dto,
+      start_date: new Date(dto.start_date),
+      end_date: new Date(dto.end_date),
+      collected_count: 0,
+      is_active: 1,
+    });
+  }
+
+  /**
+   * Update voucher (admin).
+   */
+  async adminUpdateVoucher(id: number, dto: UpdateVoucherDto): Promise<Voucher> {
+    const patch: Partial<Voucher> = {};
+    if (dto.quantity !== undefined) patch.quantity = dto.quantity;
+    if (dto.end_date !== undefined) patch.end_date = new Date(dto.end_date);
+    if (dto.is_active !== undefined) patch.is_active = dto.is_active ? 1 : 0;
+    return this.vouchersRepository.update(id, patch);
+  }
+
+  /**
+   * Delete voucher (admin) — soft delete.
+   */
+  async adminDeleteVoucher(id: number): Promise<void> {
+    await this.vouchersRepository.softDelete(id);
+  }
 }
