@@ -8,12 +8,14 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
-import { ORDER_STATUS, OrderStatus, PAYMENT_METHOD } from '@/shared/constants/app.constant';
+import { ORDER_STATUS, OrderStatus, PAYMENT_METHOD, USER_VOUCHER_STATUS } from '@/shared/constants/app.constant';
 import { ERROR_CODES } from '@/shared/constants/error-codes.constant';
 import { AddressesService } from '@/features/addresses/addresses.service';
 import { ProductsService } from '@/features/products/products.service';
+import { VouchersService } from '@/features/vouchers/vouchers.service';
 import { VnpayService } from '@/features/payments/vnpay.service';
 import { Product } from '@/features/products/entities/product.entity';
+import { UserVoucher } from '@/features/vouchers/entities/user-voucher.entity';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import type { OrdersRepositoryInterface } from './interfaces/orders.repository.interface';
@@ -29,6 +31,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     private readonly orders_repository: OrdersRepositoryInterface,
     private readonly addressesService: AddressesService,
     private readonly productsService: ProductsService,
+    private readonly vouchersService: VouchersService,
     private readonly vnpayService: VnpayService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {
@@ -72,13 +75,33 @@ export class OrdersService extends BaseServiceAbstract<Order> {
         return sum + Number(product.price) * item.quantity;
       }, 0);
 
+      // Voucher discount — optional
+      let discount_amount = 0;
+      if (dto.voucher_id) {
+        // Lấy category_ids từ các sản phẩm trong đơn để validate scope=category
+        const categoryIds = products
+          .filter((p) => dto.items.some((i) => i.product_id === p.id))
+          .map((p) => p.product_line?.category_id)
+          .filter((id): id is number => !!id);
+
+        const voucher = await this.vouchersService.validateVoucherForOrder(
+          dto.voucher_id,
+          userId,
+          subtotal,
+          categoryIds,
+        );
+        discount_amount = this.vouchersService.calculateDiscount(voucher, subtotal);
+      }
+
       // Tạo Order (snapshot địa chỉ)
       const newOrder = manager.create(Order, {
         user_id: userId,
         status: ORDER_STATUS.PENDING_PAYMENT,
         subtotal,
         shipping_fee: 0,
-        total_amount: subtotal,
+        total_amount: subtotal - discount_amount,
+        voucher_id: dto.voucher_id ?? undefined,
+        discount_amount,
         recipient_name: address.recipient_name,
         phone: address.phone,
         province: address.province,
@@ -88,6 +111,18 @@ export class OrdersService extends BaseServiceAbstract<Order> {
         payment_method: dto.payment_method,
       });
       const savedOrder = await manager.save(Order, newOrder);
+
+      // Mark voucher as used if provided
+      if (dto.voucher_id) {
+        await manager.update(UserVoucher,
+          { user_id: userId, voucher_id: dto.voucher_id },
+          {
+            status: USER_VOUCHER_STATUS.USED,
+            used_at: new Date(),
+            order_id: savedOrder.id
+          }
+        );
+      }
 
       // Tạo OrderItems (snapshot giá + tên + sku + ảnh)
       const orderItems = dto.items.map((item) => {
@@ -180,6 +215,11 @@ export class OrdersService extends BaseServiceAbstract<Order> {
         cancel_reason: dto.cancel_reason,
       });
     });
+
+    // Hoàn lại voucher nếu đơn có dùng
+    if (order.voucher_id) {
+      await this.vouchersService.refundVoucher(order.id);
+    }
 
     return this.orders_repository.findOneById(id) as Promise<Order>;
   }

@@ -46,7 +46,7 @@ export class UserVouchersRepository
   async refundByOrderId(orderId: number): Promise<void> {
     await this.user_vouchers_repo.update(
       { order_id: orderId },
-      { status: USER_VOUCHER_STATUS.COLLECTED, used_at: null, order_id: null },
+      { status: USER_VOUCHER_STATUS.COLLECTED, used_at: undefined, order_id: undefined } as any,
     );
   }
 

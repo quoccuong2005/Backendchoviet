@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminsModule } from '@/features/admins/admins.module';
 import { AddressesModule } from '@/features/addresses/addresses.module';
 import { ProductsModule } from '@/features/products/products.module';
+import { VouchersModule } from '@/features/vouchers/vouchers.module';
 import { VnpayService } from '@/features/payments/vnpay.service';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
@@ -20,6 +21,7 @@ import { OrdersAdminController } from './orders.admin.controller';
     TypeOrmModule.forFeature([Order, OrderItem]),
     AddressesModule,   // inject AddressesService
     ProductsModule,    // inject ProductsService
+    VouchersModule,    // inject VouchersService
     AdminsModule,      // inject AdminsService (cần cho AdminSessionAuthGuard)
   ],
   controllers: [OrdersController, OrdersAdminController],
