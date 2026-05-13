@@ -25,6 +25,9 @@ export const REDIS_KEYS = {
   CART_ITEM: (userId: number, productId: number) =>
     `cart:${userId}:${productId}`,
 
+  // Wishlist
+  WISHLIST_SHARE: (token: string) => `wishlist:share:${token}`,
+
   // Rate limiting
   RATE_LIMIT: (ip: string, endpoint: string) => `rate_limit:${ip}:${endpoint}`,
 
@@ -46,4 +49,5 @@ export const REDIS_TTL = {
   SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
   USER_SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)
   CART: 30 * 24 * 60 * 60, // 30 days (sliding — reset on every interaction)
+  WISHLIST_SHARE: 30 * 24 * 60 * 60, // 30 days
 } as const;

@@ -12,8 +12,8 @@ export class OrderItem extends BaseEntity {
   @JoinColumn({ name: 'order_id' })
   order?: Order;
 
-  @Column()
-  product_id: number;
+  @Column({ type: 'int', nullable: true, default: null })
+  product_id: number | null;
 
   @ManyToOne(() => Product, { onDelete: 'SET NULL', nullable: true, eager: false })
   @JoinColumn({ name: 'product_id' })
