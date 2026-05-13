@@ -175,4 +175,23 @@ describe('VouchersService', () => {
       expect(result).toEqual(voucher);
     });
   });
+
+  // ── collectVoucher ──────────────────────────────────────────────────────
+
+  describe('collectVoucher', () => {
+    it('throw nếu voucher không tồn tại', async () => {
+      mockVouchersRepo.findOneById.mockResolvedValue(null);
+      await expect(service.collectVoucher(1, 99)).rejects.toThrow('Voucher không còn hiệu lực');
+    });
+
+    it('throw nếu user đã collect rồi', async () => {
+      mockVouchersRepo.findOneById.mockResolvedValue({
+        is_active: 1,
+        start_date: new Date(Date.now() - 1000),
+        end_date: new Date(Date.now() + 86400000),
+      });
+      mockUserVouchersRepo.findByUserAndVoucher.mockResolvedValue({ id: 1 });
+      await expect(service.collectVoucher(1, 1)).rejects.toThrow('Bạn đã thu thập voucher này rồi');
+    });
+  });
 });

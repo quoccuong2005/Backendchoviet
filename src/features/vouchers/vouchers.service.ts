@@ -101,4 +101,124 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
 
     return voucher;
   }
+
+  // ── collectVoucher ──────────────────────────────────────────────────────
+
+  /**
+   * Collect voucher với transaction và pessimistic lock.
+   * Throw nếu voucher không tồn tại, hết hạn, đã full, hoặc user đã collect.
+   */
+  async collectVoucher(userId: number, voucherId: number): Promise<void> {
+    const voucher = await this.vouchersRepository.findOneById(voucherId);
+    if (!voucher || !voucher.is_active) {
+      throw new BadRequestException('Voucher không còn hiệu lực');
+    }
+
+    const now = new Date();
+    if (voucher.start_date > now || voucher.end_date < now) {
+      throw new BadRequestException('Voucher không trong thời gian áp dụng');
+    }
+
+    const existing = await this.userVouchersRepository.findByUserAndVoucher(userId, voucherId);
+    if (existing) {
+      throw new BadRequestException('Bạn đã thu thập voucher này rồi');
+    }
+
+    await this.dataSource.transaction(async (manager) => {
+      // Khoá row để tránh race condition khi nhiều user collect cùng lúc
+      const locked = await manager
+        .createQueryBuilder(Voucher, 'v')
+        .setLock('pessimistic_write')
+        .where('v.id = :id', { id: voucherId })
+        .getOne();
+
+      if (!locked || locked.collected_count >= locked.quantity) {
+        throw new BadRequestException('Voucher đã hết lượt thu thập');
+      }
+
+      const newCount = locked.collected_count + 1;
+
+      await manager.save(UserVoucher, {
+        user_id: userId,
+        voucher_id: voucherId,
+        status: USER_VOUCHER_STATUS.COLLECTED,
+        collected_at: new Date(),
+      });
+
+      await manager.update(Voucher, voucherId, { collected_count: newCount });
+
+      // Cập nhật cache remaining ngay sau transaction
+      const remaining = locked.quantity - newCount;
+      await this.cacheService.set(
+        REDIS_KEYS.VOUCHER_REMAINING(voucherId),
+        String(remaining),
+        REDIS_TTL.VOUCHER_REMAINING,
+      );
+    });
+  }
+
+  // ── getPublicVouchers ───────────────────────────────────────────────────
+
+  /**
+   * Danh sách voucher public cho trang collect.
+   * Response kèm: remaining (slot còn lại), is_collected, is_full.
+   */
+  async getPublicVouchers(userId?: number): Promise<
+    (Voucher & { remaining: number; is_collected: boolean; is_full: boolean })[]
+  > {
+    const vouchers = await this.vouchersRepository.findPublicActive();
+    const now = new Date();
+    const active = vouchers.filter(
+      (v) => v.start_date <= now && v.end_date >= now,
+    );
+
+    // Lấy remaining từ Redis (cache-aside)
+    const withRemaining = await Promise.all(
+      active.map(async (v) => {
+        let remaining: number;
+        const cached = await this.cacheService.get(REDIS_KEYS.VOUCHER_REMAINING(v.id));
+        if (cached !== null) {
+          remaining = parseInt(cached, 10);
+        } else {
+          remaining = v.quantity - v.collected_count;
+          await this.cacheService.set(
+            REDIS_KEYS.VOUCHER_REMAINING(v.id),
+            String(remaining),
+            REDIS_TTL.VOUCHER_REMAINING,
+          );
+        }
+
+        let is_collected = false;
+        if (userId) {
+          const uv = await this.userVouchersRepository.findByUserAndVoucher(userId, v.id);
+          is_collected = !!uv;
+        }
+
+        return { ...v, remaining, is_collected, is_full: remaining <= 0 };
+      }),
+    );
+
+    return withRemaining;
+  }
+
+  // ── getMyVouchers ──────────────────────────────────────────────────────
+
+  /**
+   * Kho voucher của user — tất cả status.
+   * Response kèm: days_left, is_expired.
+   */
+  async getMyVouchers(userId: number): Promise<
+    (UserVoucher & { days_left: number; is_expired: boolean })[]
+  > {
+    const userVouchers = await this.userVouchersRepository.findByUserWithVouchers(userId);
+    const now = new Date();
+
+    return userVouchers.map((uv) => {
+      const end = uv.voucher?.end_date ?? now;
+      const msLeft = end.getTime() - now.getTime();
+      const days_left = Math.max(0, Math.ceil(msLeft / (1000 * 60 * 60 * 24)));
+      const is_expired = end < now || uv.status === USER_VOUCHER_STATUS.EXPIRED;
+      return { ...uv, days_left, is_expired };
+    });
+  }
 }
