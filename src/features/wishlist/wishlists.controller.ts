@@ -84,7 +84,9 @@ export class WishlistsController {
   }
 
   // ─── GET /wishlist/:id/items ─────────────────────────────────────────────
-  @ApiOperation({ summary: 'Lấy items của một wishlist (có phân trang + sort)' })
+  @ApiOperation({
+    summary: 'Lấy items của một wishlist (có phân trang + sort)',
+  })
   @ApiParam({ name: 'id', description: 'Wishlist ID' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })

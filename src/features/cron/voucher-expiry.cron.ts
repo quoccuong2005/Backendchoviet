@@ -32,6 +32,8 @@ export class VoucherExpiryCron {
       .andWhere('status = :status', { status: USER_VOUCHER_STATUS.COLLECTED })
       .execute();
 
-    this.logger.log(`[VoucherExpiry] Expired ${result.affected ?? 0} user_vouchers`);
+    this.logger.log(
+      `[VoucherExpiry] Expired ${result.affected ?? 0} user_vouchers`,
+    );
   }
 }

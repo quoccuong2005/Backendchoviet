@@ -14,7 +14,8 @@ export class ToggleWishlistItemDto {
 
   @ApiPropertyOptional({
     example: 1,
-    description: 'ID của wishlist cụ thể. Nếu không truyền → dùng default wishlist',
+    description:
+      'ID của wishlist cụ thể. Nếu không truyền → dùng default wishlist',
   })
   @IsOptional()
   @IsInt()

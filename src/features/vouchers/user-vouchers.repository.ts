@@ -18,7 +18,10 @@ export class UserVouchersRepository
     super(user_vouchers_repo);
   }
 
-  async findByUserAndVoucher(userId: number, voucherId: number): Promise<UserVoucher | null> {
+  async findByUserAndVoucher(
+    userId: number,
+    voucherId: number,
+  ): Promise<UserVoucher | null> {
     return this.user_vouchers_repo.findOne({
       where: { user_id: userId, voucher_id: voucherId, is_deleted: 0 },
     });
@@ -32,7 +35,9 @@ export class UserVouchersRepository
     });
   }
 
-  async findCollectedByUserWithVouchers(userId: number): Promise<UserVoucher[]> {
+  async findCollectedByUserWithVouchers(
+    userId: number,
+  ): Promise<UserVoucher[]> {
     return this.user_vouchers_repo.find({
       where: {
         user_id: userId,
@@ -44,10 +49,11 @@ export class UserVouchersRepository
   }
 
   async refundByOrderId(orderId: number): Promise<void> {
-    await this.user_vouchers_repo.update(
-      { order_id: orderId },
-      { status: USER_VOUCHER_STATUS.COLLECTED, used_at: undefined, order_id: undefined } as any,
-    );
+    await this.user_vouchers_repo.update({ order_id: orderId }, {
+      status: USER_VOUCHER_STATUS.COLLECTED,
+      used_at: undefined,
+      order_id: undefined,
+    } as any);
   }
 
   async expireCollectedByVoucherIds(voucherIds: number[]): Promise<void> {

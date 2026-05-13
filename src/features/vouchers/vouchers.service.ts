@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
@@ -118,7 +114,10 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
       throw new BadRequestException('Voucher không trong thời gian áp dụng');
     }
 
-    const existing = await this.userVouchersRepository.findByUserAndVoucher(userId, voucherId);
+    const existing = await this.userVouchersRepository.findByUserAndVoucher(
+      userId,
+      voucherId,
+    );
     if (existing) {
       throw new BadRequestException('Bạn đã thu thập voucher này rồi');
     }
@@ -162,7 +161,9 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
    * Danh sách voucher public cho trang collect.
    * Response kèm: remaining (slot còn lại), is_collected, is_full.
    */
-  async getPublicVouchers(userId?: number): Promise<
+  async getPublicVouchers(
+    userId?: number,
+  ): Promise<
     (Voucher & { remaining: number; is_collected: boolean; is_full: boolean })[]
   > {
     const vouchers = await this.vouchersRepository.findPublicActive();
@@ -175,7 +176,9 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     const withRemaining = await Promise.all(
       active.map(async (v) => {
         let remaining: number;
-        const cached = await this.cacheService.get(REDIS_KEYS.VOUCHER_REMAINING(v.id));
+        const cached = await this.cacheService.get(
+          REDIS_KEYS.VOUCHER_REMAINING(v.id),
+        );
         if (cached !== null) {
           remaining = parseInt(cached, 10);
         } else {
@@ -189,7 +192,10 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
 
         let is_collected = false;
         if (userId) {
-          const uv = await this.userVouchersRepository.findByUserAndVoucher(userId, v.id);
+          const uv = await this.userVouchersRepository.findByUserAndVoucher(
+            userId,
+            v.id,
+          );
           is_collected = !!uv;
         }
 
@@ -206,10 +212,11 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
    * Kho voucher của user — tất cả status.
    * Response kèm: days_left, is_expired.
    */
-  async getMyVouchers(userId: number): Promise<
-    (UserVoucher & { days_left: number; is_expired: boolean })[]
-  > {
-    const userVouchers = await this.userVouchersRepository.findByUserWithVouchers(userId);
+  async getMyVouchers(
+    userId: number,
+  ): Promise<(UserVoucher & { days_left: number; is_expired: boolean })[]> {
+    const userVouchers =
+      await this.userVouchersRepository.findByUserWithVouchers(userId);
     const now = new Date();
 
     return userVouchers.map((uv) => {
@@ -236,7 +243,8 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     inapplicable: (UserVoucher & { reason: string })[];
     available_to_collect_count: number;
   }> {
-    const userVouchers = await this.userVouchersRepository.findCollectedByUserWithVouchers(userId);
+    const userVouchers =
+      await this.userVouchersRepository.findCollectedByUserWithVouchers(userId);
     const now = new Date();
 
     const applicable: (UserVoucher & { discount_amount: number })[] = [];
@@ -256,8 +264,14 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
         });
         continue;
       }
-      if (v.scope === VOUCHER_SCOPE.CATEGORY && !categoryIds.includes(v.category_id!)) {
-        inapplicable.push({ ...uv, reason: 'Voucher không áp dụng cho sản phẩm này' });
+      if (
+        v.scope === VOUCHER_SCOPE.CATEGORY &&
+        !categoryIds.includes(v.category_id!)
+      ) {
+        inapplicable.push({
+          ...uv,
+          reason: 'Voucher không áp dụng cho sản phẩm này',
+        });
         continue;
       }
 
@@ -292,7 +306,12 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     subtotal: number,
     categoryIds: number[],
   ): Promise<{ discount_amount: number; total_after: number }> {
-    const voucher = await this.validateVoucherForOrder(voucherId, userId, subtotal, categoryIds);
+    const voucher = await this.validateVoucherForOrder(
+      voucherId,
+      userId,
+      subtotal,
+      categoryIds,
+    );
     const discount_amount = this.calculateDiscount(voucher, subtotal);
     return { discount_amount, total_after: Number(subtotal) - discount_amount };
   }
@@ -333,7 +352,10 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
   /**
    * Update voucher (admin).
    */
-  async adminUpdateVoucher(id: number, dto: UpdateVoucherDto): Promise<Voucher> {
+  async adminUpdateVoucher(
+    id: number,
+    dto: UpdateVoucherDto,
+  ): Promise<Voucher> {
     const patch: Partial<Voucher> = {};
     if (dto.quantity !== undefined) patch.quantity = dto.quantity;
     if (dto.end_date !== undefined) patch.end_date = new Date(dto.end_date);

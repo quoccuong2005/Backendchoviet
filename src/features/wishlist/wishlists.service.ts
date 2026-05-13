@@ -345,7 +345,9 @@ export class WishlistsService {
   ): Promise<{ price_alert: boolean }> {
     const item = await this.verifyItemOwner(itemId, userId);
     const newValue = item.price_alert === 1 ? 0 : 1;
-    await this.wishlistItemsRepo.update(item.id, { price_alert: newValue } as any);
+    await this.wishlistItemsRepo.update(item.id, {
+      price_alert: newValue,
+    } as any);
     return { price_alert: newValue === 1 };
   }
 
@@ -360,7 +362,9 @@ export class WishlistsService {
   ): Promise<{ stock_alert: boolean }> {
     const item = await this.verifyItemOwner(itemId, userId);
     const newValue = item.stock_alert === 1 ? 0 : 1;
-    await this.wishlistItemsRepo.update(item.id, { stock_alert: newValue } as any);
+    await this.wishlistItemsRepo.update(item.id, {
+      stock_alert: newValue,
+    } as any);
     return { stock_alert: newValue === 1 };
   }
 

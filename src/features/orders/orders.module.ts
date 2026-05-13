@@ -19,17 +19,20 @@ import { OrdersAdminController } from './orders.admin.controller';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Order, OrderItem]),
-    AddressesModule,   // inject AddressesService
-    ProductsModule,    // inject ProductsService
-    VouchersModule,    // inject VouchersService
-    AdminsModule,      // inject AdminsService (cần cho AdminSessionAuthGuard)
+    AddressesModule, // inject AddressesService
+    ProductsModule, // inject ProductsService
+    VouchersModule, // inject VouchersService
+    AdminsModule, // inject AdminsService (cần cho AdminSessionAuthGuard)
   ],
   controllers: [OrdersController, OrdersAdminController],
   providers: [
     OrdersService,
     VnpayService,
     { provide: 'OrdersRepositoryInterface', useClass: OrdersRepository },
-    { provide: 'OrderItemsRepositoryInterface', useClass: OrderItemsRepository },
+    {
+      provide: 'OrderItemsRepositoryInterface',
+      useClass: OrderItemsRepository,
+    },
     SessionAuthGuard,
     AdminSessionAuthGuard,
     PermissionGuard,
