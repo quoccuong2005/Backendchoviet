@@ -25,6 +25,7 @@ import { WishlistsModule } from './features/wishlist/wishlists.module';
 import { AddressesModule } from './features/addresses/addresses.module';
 import { OrdersModule } from './features/orders/orders.module';
 import { PaymentsModule } from './features/payments/payments.module';
+import { VouchersModule } from './features/vouchers/vouchers.module';
 
 import { SeederModule } from './shared/seeds/seeder.module';
 
@@ -73,6 +74,7 @@ import { AppService } from './app.service';
     AddressesModule,
     OrdersModule,
     PaymentsModule,
+    VouchersModule,
     SeederModule,
     CloudinaryModule,
     // Feature modules — add here as you scaffold with /be-crud

@@ -16,6 +16,7 @@ export const REDIS_KEYS = {
   VOUCHER_USER_USED: (voucherId: number, userId: number) =>
     `voucher:used:${voucherId}:${userId}`,
   VOUCHER_LOCK: (voucherId: number) => `voucher:lock:${voucherId}`,
+  VOUCHER_REMAINING: (voucherId: number) => `voucher:remaining:${voucherId}`,
 
   // Order
   ORDER_LOCK: (orderId: number) => `order:lock:${orderId}`,
@@ -44,6 +45,7 @@ export const REDIS_TTL = {
   PRODUCT_DETAIL_CACHE: 10 * 60, // 10 minutes
   PRODUCT_LIST_CACHE: 5 * 60, // 5 minutes
   VOUCHER_LOCK: 30, // 30 seconds (atomic lock)
+  VOUCHER_REMAINING: 5 * 60, // 5 minutes
   ORDER_LOCK: 60, // 60 seconds
   RATE_LIMIT: 60, // 1 minute
   SESSION: 7 * 24 * 60 * 60, // 7 days (sliding)

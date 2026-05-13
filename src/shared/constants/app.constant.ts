@@ -48,6 +48,21 @@ export const VOUCHER_TYPE = {
   FIXED: 'fixed',
 } as const;
 
+export const VOUCHER_SCOPE = {
+  ALL: 'all',
+  CATEGORY: 'category',
+} as const;
+
+export type VoucherScope = (typeof VOUCHER_SCOPE)[keyof typeof VOUCHER_SCOPE];
+
+export const USER_VOUCHER_STATUS = {
+  COLLECTED: 'collected',
+  USED: 'used',
+  EXPIRED: 'expired',
+} as const;
+
+export type UserVoucherStatus = (typeof USER_VOUCHER_STATUS)[keyof typeof USER_VOUCHER_STATUS];
+
 export const REVIEW_STATUS = {
   PENDING: 'pending',
   APPROVED: 'approved',
