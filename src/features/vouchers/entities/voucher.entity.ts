@@ -3,7 +3,7 @@ import { BaseEntity } from '@/shared/base/base.entity';
 import type { VoucherScope } from '@/shared/constants/app.constant';
 import { Category } from '@/features/products/entities/category.entity';
 
-@Entity('Voucher')
+@Entity('vouchers')
 export class Voucher extends BaseEntity {
   // Mã hiển thị cho user: VD "SALE10"
   @Column({ length: 50, unique: true })

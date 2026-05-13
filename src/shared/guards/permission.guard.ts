@@ -14,6 +14,7 @@ export class PermissionGuard implements CanActivate {
 
     // Super admin bypasses all permission checks
     if (user?.id === SUPER_ADMIN_ID) return true;
+    if ((user?.role as Record<string, unknown>)?.id === SUPER_ADMIN_ID) return true;
 
     const targetMethod = request.method as string;
     const targetPath = request.route?.path as string;

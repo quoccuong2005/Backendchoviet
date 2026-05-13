@@ -4,7 +4,7 @@ import type { UserVoucherStatus } from '@/shared/constants/app.constant';
 import { User } from '@/features/users/entities/user.entity';
 import { Voucher } from './voucher.entity';
 
-@Entity('UserVoucher')
+@Entity('user_vouchers')
 export class UserVoucher extends BaseEntity {
   // FK → User — xóa user thì xóa theo
   @Column()
