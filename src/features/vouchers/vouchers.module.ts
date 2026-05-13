@@ -9,6 +9,8 @@ import { UserVoucher } from './entities/user-voucher.entity';
 import { VouchersRepository } from './vouchers.repository';
 import { UserVouchersRepository } from './user-vouchers.repository';
 import { VouchersService } from './vouchers.service';
+import { VouchersController } from './vouchers.controller';
+import { AdminVouchersController } from './admin-vouchers.controller';
 import { VoucherExpiryCron } from '../cron/voucher-expiry.cron';
 
 @Module({
@@ -16,6 +18,7 @@ import { VoucherExpiryCron } from '../cron/voucher-expiry.cron';
     TypeOrmModule.forFeature([Voucher, UserVoucher]),
     AdminsModule,
   ],
+  controllers: [VouchersController, AdminVouchersController],
   providers: [
     // ── Guards ──────────────────────────────────────────────────
     SessionAuthGuard,
