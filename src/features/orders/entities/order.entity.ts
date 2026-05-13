@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from 'typeorm';
 import { BaseEntity } from '@/shared/base/base.entity';
 import { User } from '@/features/users/entities/user.entity';
+import { Voucher } from '@/features/vouchers/entities/voucher.entity';
 import type { OrderStatus } from '@/shared/constants/app.constant';
 import { OrderItem } from './order-item.entity';
 
@@ -46,6 +47,19 @@ export class Order extends BaseEntity {
 
   @Column({ length: 20, default: 'vnpay' })
   payment_method: string;
+
+  // FK voucher đã áp dụng — NULL nếu không dùng voucher
+  @Column({ nullable: true })
+  voucher_id?: number;
+
+  @ManyToOne(() => Voucher, { nullable: true, eager: false })
+  @JoinColumn({ name: 'voucher_id' })
+  voucher?: Voucher;
+
+  // Số tiền giảm thực tế tại thời điểm đặt hàng (snapshot)
+  // total_amount = subtotal + shipping_fee - discount_amount
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  discount_amount: number;
 
   @Column({ length: 500, nullable: true })
   cancel_reason?: string;
