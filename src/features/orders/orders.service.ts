@@ -8,7 +8,12 @@ import {
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
-import { ORDER_STATUS, OrderStatus, PAYMENT_METHOD, USER_VOUCHER_STATUS } from '@/shared/constants/app.constant';
+import {
+  ORDER_STATUS,
+  OrderStatus,
+  PAYMENT_METHOD,
+  USER_VOUCHER_STATUS,
+} from '@/shared/constants/app.constant';
 import { ERROR_CODES } from '@/shared/constants/error-codes.constant';
 import { AddressesService } from '@/features/addresses/addresses.service';
 import { ProductsService } from '@/features/products/products.service';
@@ -90,7 +95,10 @@ export class OrdersService extends BaseServiceAbstract<Order> {
           subtotal,
           categoryIds,
         );
-        discount_amount = this.vouchersService.calculateDiscount(voucher, subtotal);
+        discount_amount = this.vouchersService.calculateDiscount(
+          voucher,
+          subtotal,
+        );
       }
 
       // Tạo Order (snapshot địa chỉ)
@@ -114,13 +122,14 @@ export class OrdersService extends BaseServiceAbstract<Order> {
 
       // Mark voucher as used if provided
       if (dto.voucher_id) {
-        await manager.update(UserVoucher,
+        await manager.update(
+          UserVoucher,
           { user_id: userId, voucher_id: dto.voucher_id },
           {
             status: USER_VOUCHER_STATUS.USED,
             used_at: new Date(),
-            order_id: savedOrder.id
-          }
+            order_id: savedOrder.id,
+          },
         );
       }
 
@@ -199,8 +208,8 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     assertTransition(order.status, ORDER_STATUS.CANCELLED);
 
     // Hoàn stock
-    const items = (await this.orders_repository.findOneByIdWithItems(id))
-      ?.items ?? [];
+    const items =
+      (await this.orders_repository.findOneByIdWithItems(id))?.items ?? [];
     await this.dataSource.transaction(async (manager) => {
       for (const item of items) {
         await manager.increment(
@@ -283,8 +292,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
 
     if (dto.cancel_reason) update.cancel_reason = dto.cancel_reason;
     if (dto.status === ORDER_STATUS.DELIVERED) update.delivered_at = new Date();
-    if (dto.status === ORDER_STATUS.COMPLETED)
-      update.completed_at = new Date();
+    if (dto.status === ORDER_STATUS.COMPLETED) update.completed_at = new Date();
 
     return this.orders_repository.update(id, update);
   }

@@ -1,4 +1,10 @@
-import { IsBoolean, IsDateString, IsInt, IsOptional, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsOptional,
+  Min,
+} from 'class-validator';
 
 export class UpdateVoucherDto {
   @IsOptional()

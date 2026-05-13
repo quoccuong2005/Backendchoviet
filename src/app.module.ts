@@ -21,6 +21,7 @@ import { PermissionsModule } from './features/permissions/permissions.module';
 import { RolesModule } from './features/roles/roles.module';
 import { AdminsModule } from './features/admins/admins.module';
 import { CartModule } from './features/cart/cart.module';
+import { WishlistsModule } from './features/wishlist/wishlists.module';
 import { AddressesModule } from './features/addresses/addresses.module';
 import { OrdersModule } from './features/orders/orders.module';
 import { PaymentsModule } from './features/payments/payments.module';
@@ -69,6 +70,7 @@ import { AppService } from './app.service';
     RolesModule,
     AdminsModule,
     CartModule,
+    WishlistsModule,
     AddressesModule,
     OrdersModule,
     PaymentsModule,

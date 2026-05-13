@@ -100,7 +100,17 @@ export class PaymentsService {
         );
       }
 
-      return { valid: true, success, orderId, amount, responseCode, message, transactionNo, payDate, bankCode };
+      return {
+        valid: true,
+        success,
+        orderId,
+        amount,
+        responseCode,
+        message,
+        transactionNo,
+        payDate,
+        bankCode,
+      };
     } catch {
       return {
         valid: true,

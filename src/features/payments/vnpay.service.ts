@@ -23,7 +23,10 @@ export class VnpayService {
       Object.entries(params).filter(([k]) => k.startsWith('vnp_')),
     ) as Record<string, string>;
     const sorted = sortObject(vnpOnly);
-    const computed = signData(qs.stringify(sorted, { encode: false }), this.hashSecret);
+    const computed = signData(
+      qs.stringify(sorted, { encode: false }),
+      this.hashSecret,
+    );
 
     return computed.toLowerCase() === vnp_SecureHash.toLowerCase();
   }
@@ -45,7 +48,10 @@ export class VnpayService {
     const now = new Date();
     const utc7 = new Date(now.getTime() + 7 * 60 * 60 * 1000);
     const toVnpDate = (d: Date) =>
-      d.toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+      d
+        .toISOString()
+        .replace(/[-T:.Z]/g, '')
+        .slice(0, 14);
     const createDate = toVnpDate(utc7);
     const expireDate = toVnpDate(new Date(utc7.getTime() + 15 * 60 * 1000)); // +15 phút
 
@@ -66,10 +72,19 @@ export class VnpayService {
     };
 
     const sorted = sortObject(vnpParams);
-    const secureHash = signData(qs.stringify(sorted, { encode: false }), this.hashSecret);
+    const secureHash = signData(
+      qs.stringify(sorted, { encode: false }),
+      this.hashSecret,
+    );
 
     const baseUrl = this.configService.get<string>('VNP_URL') ?? '';
-    const vnpUrl = baseUrl + '?' + qs.stringify({ ...sorted, vnp_SecureHash: secureHash }, { encode: false });
+    const vnpUrl =
+      baseUrl +
+      '?' +
+      qs.stringify(
+        { ...sorted, vnp_SecureHash: secureHash },
+        { encode: false },
+      );
     console.log('URL thanh toán:', vnpUrl);
     return vnpUrl;
   }
