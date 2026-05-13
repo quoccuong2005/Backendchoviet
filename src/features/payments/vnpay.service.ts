@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac } from 'crypto';
+import qs from 'qs';
+import { sortObject, signData } from './vnpay.helper';
 
 @Injectable()
 export class VnpayService {
@@ -18,16 +19,11 @@ export class VnpayService {
     const { vnp_SecureHash, vnp_SecureHashType, ...params } = query;
     if (!vnp_SecureHash) return false;
 
-    // Chỉ lấy các param bắt đầu bằng vnp_, sort alphabetically
-    const signData = Object.keys(params)
-      .filter((k) => k.startsWith('vnp_'))
-      .sort()
-      .map((k) => `${k}=${params[k]}`)
-      .join('&');
-
-    const computed = createHmac('sha512', this.hashSecret)
-      .update(signData)
-      .digest('hex');
+    const vnpOnly = Object.fromEntries(
+      Object.entries(params).filter(([k]) => k.startsWith('vnp_')),
+    ) as Record<string, string>;
+    const sorted = sortObject(vnpOnly);
+    const computed = signData(qs.stringify(sorted, { encode: false }), this.hashSecret);
 
     return computed.toLowerCase() === vnp_SecureHash.toLowerCase();
   }
@@ -48,38 +44,34 @@ export class VnpayService {
     // VNPay yêu cầu ngày giờ theo múi giờ UTC+7
     const now = new Date();
     const utc7 = new Date(now.getTime() + 7 * 60 * 60 * 1000);
-    const createDate = utc7.toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+    const toVnpDate = (d: Date) =>
+      d.toISOString().replace(/[-T:.Z]/g, '').slice(0, 14);
+    const createDate = toVnpDate(utc7);
+    const expireDate = toVnpDate(new Date(utc7.getTime() + 15 * 60 * 1000)); // +15 phút
 
     const vnpParams: Record<string, string> = {
       vnp_Version: this.configService.get<string>('VNP_VERSION') ?? '2.1.0',
       vnp_Command: 'pay',
       vnp_TmnCode: this.configService.get<string>('VNP_TERMINAL_ID') ?? '',
-      vnp_Amount: String(Math.round(amount) * 100),
+      vnp_Amount: String(Math.round(Number(amount)) * 100),
       vnp_CreateDate: createDate,
       vnp_CurrCode: 'VND',
+      vnp_ExpireDate: expireDate,
       vnp_IpAddr: ipAddr,
       vnp_Locale: 'vn',
-      vnp_OrderInfo: orderInfo ?? `Thanh toan don hang #${orderId}`,
+      vnp_OrderInfo: orderInfo ?? `Thanh toan don hang ${orderId}`,
       vnp_OrderType: 'other',
       vnp_ReturnUrl: this.configService.get<string>('VNP_RETURN_URL') ?? '',
       vnp_TxnRef: `${orderId}_${Date.now()}`,
     };
 
-    const sortedKeys = Object.keys(vnpParams).sort();
-
-    // Signature dùng raw values (không encode)
-    const signData = sortedKeys.map((k) => `${k}=${vnpParams[k]}`).join('&');
-    const secureHash = createHmac('sha512', this.hashSecret)
-      .update(signData)
-      .digest('hex');
-
-    // URL dùng encoded values
-    const queryString = sortedKeys
-      .map((k) => `${k}=${encodeURIComponent(vnpParams[k])}`)
-      .join('&');
+    const sorted = sortObject(vnpParams);
+    const secureHash = signData(qs.stringify(sorted, { encode: false }), this.hashSecret);
 
     const baseUrl = this.configService.get<string>('VNP_URL') ?? '';
-    return `${baseUrl}?${queryString}&vnp_SecureHash=${secureHash}`;
+    const vnpUrl = baseUrl + '?' + qs.stringify({ ...sorted, vnp_SecureHash: secureHash }, { encode: false });
+    console.log('URL thanh toán:', vnpUrl);
+    return vnpUrl;
   }
 
   /** Map mã phản hồi VNPay sang message tiếng Việt */
