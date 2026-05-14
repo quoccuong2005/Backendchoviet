@@ -84,6 +84,13 @@ export class ProductLinesRepository
       );
     }
 
+    // Lọc theo is_featured
+    if (filters.is_featured !== undefined) {
+      query.andWhere('pl.is_featured = :is_featured', {
+        is_featured: filters.is_featured,
+      });
+    }
+
     // Sắp xếp
     const sortField = filters.sort || 'id';
     const sortOrder = filters.order || 'DESC';

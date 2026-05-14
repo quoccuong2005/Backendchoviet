@@ -61,7 +61,8 @@ export const USER_VOUCHER_STATUS = {
   EXPIRED: 'expired',
 } as const;
 
-export type UserVoucherStatus = (typeof USER_VOUCHER_STATUS)[keyof typeof USER_VOUCHER_STATUS];
+export type UserVoucherStatus =
+  (typeof USER_VOUCHER_STATUS)[keyof typeof USER_VOUCHER_STATUS];
 
 export const REVIEW_STATUS = {
   PENDING: 'pending',

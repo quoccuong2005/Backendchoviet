@@ -26,7 +26,11 @@ import { VouchersService } from './vouchers.service';
 import { ApplyVoucherDto } from './dto/apply-voucher.dto';
 
 @ApiTags('Vouchers')
-@ApiHeader({ name: 'x-auth-signature', description: 'Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Session ID',
+  required: true,
+})
 @Controller('vouchers')
 export class VouchersController {
   constructor(private readonly vouchersService: VouchersService) {}
@@ -256,7 +260,11 @@ export class VouchersController {
     const categoryIds = categoryIdsRaw
       ? categoryIdsRaw.split(',').map(Number).filter(Boolean)
       : [];
-    return this.vouchersService.getApplicableVouchers(user.id, sub, categoryIds);
+    return this.vouchersService.getApplicableVouchers(
+      user.id,
+      sub,
+      categoryIds,
+    );
   }
 
   @ApiOperation({

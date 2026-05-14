@@ -49,6 +49,12 @@ export class ProductLinesController {
     description: 'Sort field',
   })
   @ApiQuery({ name: 'order', required: false, enum: ['asc', 'desc'] })
+  @ApiQuery({
+    name: 'is_featured',
+    required: false,
+    type: Boolean,
+    description: 'Filter featured product lines only',
+  })
   @ResponseMessage('Product lines retrieved successfully')
   @Public()
   @Get()

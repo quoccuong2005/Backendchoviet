@@ -14,10 +14,7 @@ import { AdminVouchersController } from './admin-vouchers.controller';
 import { VoucherExpiryCron } from '../cron/voucher-expiry.cron';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Voucher, UserVoucher]),
-    AdminsModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Voucher, UserVoucher]), AdminsModule],
   controllers: [VouchersController, AdminVouchersController],
   providers: [
     // ── Guards ──────────────────────────────────────────────────

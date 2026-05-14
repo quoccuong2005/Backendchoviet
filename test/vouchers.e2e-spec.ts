@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException } from '@nestjs/common';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { VouchersService } from '@/features/vouchers/vouchers.service';
-import { VOUCHER_TYPE, VOUCHER_SCOPE, USER_VOUCHER_STATUS } from '@/shared/constants/app.constant';
+import {
+  VOUCHER_TYPE,
+  VOUCHER_SCOPE,
+  USER_VOUCHER_STATUS,
+} from '@/shared/constants/app.constant';
 import { Voucher } from '@/features/vouchers/entities/voucher.entity';
 import { UserVoucher } from '@/features/vouchers/entities/user-voucher.entity';
 
@@ -64,7 +68,10 @@ describe('Vouchers E2E Smoke Test', () => {
       providers: [
         VouchersService,
         { provide: 'VouchersRepositoryInterface', useValue: mockVouchersRepo },
-        { provide: 'UserVouchersRepositoryInterface', useValue: mockUserVouchersRepo },
+        {
+          provide: 'UserVouchersRepositoryInterface',
+          useValue: mockUserVouchersRepo,
+        },
         { provide: 'CacheService', useValue: mockCacheService },
         { provide: getDataSourceToken(), useValue: mockDataSource },
       ],
@@ -285,7 +292,12 @@ describe('Vouchers E2E Smoke Test', () => {
       mockUserVouchersRepo.findByUserAndVoucher.mockResolvedValue(userVoucher);
 
       // Should succeed with matching category
-      const result = await service.validateVoucherForOrder(1, 1, 100000, [1, 2]);
+      const result = await service.validateVoucherForOrder(
+        1,
+        1,
+        100000,
+        [1, 2],
+      );
       expect(result).toEqual(voucher);
     });
 
@@ -306,7 +318,12 @@ describe('Vouchers E2E Smoke Test', () => {
       mockUserVouchersRepo.findByUserAndVoucher.mockResolvedValue(userVoucher);
 
       // Should succeed with any categories
-      const result = await service.validateVoucherForOrder(1, 1, 100000, [5, 6]);
+      const result = await service.validateVoucherForOrder(
+        1,
+        1,
+        100000,
+        [5, 6],
+      );
       expect(result).toEqual(voucher);
     });
   });
@@ -399,12 +416,7 @@ describe('Vouchers E2E Smoke Test', () => {
       mockVouchersRepo.findOneById.mockResolvedValue(voucher);
       mockUserVouchersRepo.findByUserAndVoucher.mockResolvedValue(userVoucher);
 
-      const result = await service.validateVoucherForOrder(
-        1,
-        1,
-        100000,
-        [],
-      );
+      const result = await service.validateVoucherForOrder(1, 1, 100000, []);
 
       expect(result).toBeDefined();
       expect(result.id).toBe(1);
@@ -465,13 +477,21 @@ describe('Vouchers E2E Smoke Test', () => {
     const testCases = [
       {
         name: 'percent voucher without cap',
-        voucher: { type: VOUCHER_TYPE.PERCENT, discount_value: 10, max_discount_amount: null },
+        voucher: {
+          type: VOUCHER_TYPE.PERCENT,
+          discount_value: 10,
+          max_discount_amount: null,
+        },
         subtotal: 100000,
         expected: 10000,
       },
       {
         name: 'percent voucher with cap',
-        voucher: { type: VOUCHER_TYPE.PERCENT, discount_value: 50, max_discount_amount: 30000 },
+        voucher: {
+          type: VOUCHER_TYPE.PERCENT,
+          discount_value: 50,
+          max_discount_amount: 30000,
+        },
         subtotal: 200000,
         expected: 30000,
       },
@@ -491,7 +511,10 @@ describe('Vouchers E2E Smoke Test', () => {
 
     testCases.forEach((testCase) => {
       it(`should calculate ${testCase.name} correctly`, () => {
-        const result = service.calculateDiscount(testCase.voucher as any, testCase.subtotal);
+        const result = service.calculateDiscount(
+          testCase.voucher as any,
+          testCase.subtotal,
+        );
         expect(result).toBe(testCase.expected);
       });
     });
@@ -507,7 +530,10 @@ describe('Vouchers E2E Smoke Test', () => {
 
       const orderSubtotal = 100000;
       const shippingFee = 10000;
-      const discount = service.calculateDiscount(voucher as Voucher, orderSubtotal);
+      const discount = service.calculateDiscount(
+        voucher as Voucher,
+        orderSubtotal,
+      );
 
       // Total = subtotal + shipping - discount
       const totalAmount = orderSubtotal + shippingFee - discount;
@@ -528,7 +554,10 @@ describe('Vouchers E2E Smoke Test', () => {
         { price: 20000, quantity: 1 }, // 20k
         { price: 25000, quantity: 1 }, // 25k
       ];
-      const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const subtotal = items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      );
       expect(subtotal).toBe(105000);
 
       const discount = service.calculateDiscount(voucher as Voucher, subtotal);
@@ -608,7 +637,7 @@ describe('Vouchers E2E Smoke Test', () => {
       expect(validated.id).toBe(1);
 
       // Calculate discount
-      const discount = service.calculateDiscount(validated as Voucher, 100000);
+      const discount = service.calculateDiscount(validated, 100000);
       expect(discount).toBe(10000);
 
       // 4. Verify final amount

@@ -22,7 +22,13 @@ export class ProductLine extends BaseEntity {
   description?: string;
 
   @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  default_price?: number;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
   display_price?: number;
+
+  @Column({ type: 'boolean', default: false })
+  is_featured: boolean;
 
   @Column({ type: 'int', default: 0 })
   view_count: number;
