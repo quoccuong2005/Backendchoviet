@@ -23,11 +23,6 @@ export class CreateProductDto {
   @IsString()
   image_url?: string;
 
-  @ApiProperty({ example: 'SKU-IP15-128-BLACK' })
-  @IsString()
-  @IsNotEmpty()
-  sku: string;
-
   @ApiProperty({ example: 19990000 })
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })

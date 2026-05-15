@@ -17,11 +17,6 @@ export class UpdateProductDto {
   @IsPositive()
   product_line_id?: number;
 
-  @ApiPropertyOptional({ example: 'SKU-IP15-128-BLACK' })
-  @IsOptional()
-  @IsString()
-  sku?: string;
-
   @ApiPropertyOptional({
     example:
       'https://res.cloudinary.com/example/image/upload/v1/ecommerce/product.png',
