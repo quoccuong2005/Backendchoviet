@@ -49,15 +49,19 @@ export class ProductsService extends BaseServiceAbstract<Product> {
       throw new NotFoundException(`Product line #${productLineId} not found`);
     }
 
-    // Kiểm tra SKU trùng lặp (toàn hệ thống, SKU là unique)
-    const existingSku = await this.products_repository.findBySku(dto.sku);
-    if (existingSku) {
-      throw new ConflictException(`SKU "${dto.sku}" already exists`);
+    // BE tự động tạo SKU ngẫu nhiên và đảm bảo không trùng lặp
+    let sku = '';
+    let isUnique = false;
+    while (!isUnique) {
+      sku = this.generateRandomSku();
+      const existing = await this.products_repository.findBySku(sku);
+      if (!existing) isUnique = true;
     }
 
-    // Ghép product_line_id từ URL vào data trước khi lưu
+    // Ghép product_line_id từ URL và SKU tự tạo vào data trước khi lưu
     return this.products_repository.create({
       ...dto,
+      sku,
       product_line_id: productLineId,
     });
   }
@@ -94,14 +98,7 @@ export class ProductsService extends BaseServiceAbstract<Product> {
       }
     }
 
-    // Kiểm tra SKU trùng với product khác (nếu thay đổi SKU)
-    if (dto.sku && dto.sku !== product.sku) {
-      const existingSku = await this.products_repository.findBySku(dto.sku);
-      if (existingSku) {
-        throw new ConflictException(`SKU "${dto.sku}" already exists`);
-      }
-    }
-
+    // SKU là bất biến (không cho phép cập nhật thủ công qua API)
     return this.products_repository.update(id, dto);
   }
 
@@ -119,5 +116,17 @@ export class ProductsService extends BaseServiceAbstract<Product> {
     const product = await this.products_repository.findOneById(id);
     if (!product) throw new NotFoundException(`Product #${id} not found`);
     await this.products_repository.softDelete(id);
+  }
+
+  /**
+   * Tạo chuỗi SKU ngẫu nhiên (Ví dụ: SKU-XJ82K9L1)
+   */
+  private generateRandomSku(length = 8): string {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return `SKU-${result}`;
   }
 }

@@ -27,7 +27,7 @@ export class ProductLinesRepository
     const productLine = await this.productLinesRepo
       .createQueryBuilder('pl')
       .leftJoinAndSelect('pl.category', 'category')
-      .leftJoinAndSelect('pl.products', 'products')
+      .leftJoinAndSelect('pl.products', 'products', 'products.is_deleted = 0')
       .leftJoin('pl.images', 'images')
       .addSelect(['images.id', 'images.url', 'images.sort_order'])
       .where('pl.id = :id', { id })
