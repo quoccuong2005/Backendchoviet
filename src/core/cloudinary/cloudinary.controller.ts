@@ -18,6 +18,7 @@ import { ResponseMessage } from '@/shared/decorators/customize';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 import { UserSessionAuthGuard } from '@/shared/guards/user-session-auth.guard';
 import { CloudinaryService } from './cloudinary.service';
+import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 
 @ApiTags('Upload')
 @Controller('upload')
@@ -31,7 +32,9 @@ export class CloudinaryController {
     required: true,
   })
   @ResponseMessage('Image uploaded successfully')
-  @UseGuards(UserSessionAuthGuard)
+  // @UseGuards(UserSessionAuthGuard)
+  // @UseGuards(AdminSessionAuthGuard)
+  @UseGuards(SessionAuthGuard)
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
