@@ -28,7 +28,12 @@ export class OrdersRepository
   async findOneByIdWithItems(id: number): Promise<Order | null> {
     return this.orders_repo.findOne({
       where: { id, is_deleted: 0 },
-      relations: ['items', 'items.product', 'items.product.product_line', 'user'],
+      relations: [
+        'items',
+        'items.product',
+        'items.product.product_line',
+        'user',
+      ],
     });
   }
 

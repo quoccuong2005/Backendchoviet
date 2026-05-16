@@ -32,7 +32,8 @@ export class OrdersAdminController {
   @ResponseMessage('Orders retrieved successfully')
   @Get()
   async getAllOrders(@Query() filters: FilterOrderDto) {
-    const { data, total } = await this.ordersService.getListWithFilters(filters);
+    const { data, total } =
+      await this.ordersService.getListWithFilters(filters);
     return buildPaginationResponse(filters, { items: data, count: total });
   }
 

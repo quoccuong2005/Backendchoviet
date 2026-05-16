@@ -15,7 +15,11 @@ export class PermissionGuard implements CanActivate {
     if (user?.id === SUPER_ADMIN_ID) return true;
 
     const role = user?.role as
-      | { id?: number; is_active?: number; permissions?: Array<{ method: string; api_path: string }> }
+      | {
+          id?: number;
+          is_active?: number;
+          permissions?: Array<{ method: string; api_path: string }>;
+        }
       | undefined;
 
     if (!role || role.is_active !== 1) {

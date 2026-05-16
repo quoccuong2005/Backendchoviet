@@ -11,7 +11,10 @@ export class FilterFeedbackDto {
   @Min(1)
   page: number = PAGINATION.DEFAULT_PAGE;
 
-  @ApiPropertyOptional({ default: PAGINATION.DEFAULT_LIMIT, maximum: PAGINATION.MAX_LIMIT })
+  @ApiPropertyOptional({
+    default: PAGINATION.DEFAULT_LIMIT,
+    maximum: PAGINATION.MAX_LIMIT,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -19,7 +22,11 @@ export class FilterFeedbackDto {
   @Max(PAGINATION.MAX_LIMIT)
   limit: number = PAGINATION.DEFAULT_LIMIT;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 5, description: 'Lọc theo số sao' })
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 5,
+    description: 'Lọc theo số sao',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

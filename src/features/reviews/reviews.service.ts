@@ -43,7 +43,9 @@ export class ReviewsService {
       throw new NotFoundException(`OrderItem #${dto.order_item_id} not found`);
     }
     if (orderItem.order.user_id !== userId) {
-      throw new ForbiddenException('Bạn không thể đánh giá đơn hàng của người khác');
+      throw new ForbiddenException(
+        'Bạn không thể đánh giá đơn hàng của người khác',
+      );
     }
     const allowed: string[] = [ORDER_STATUS.DELIVERED, ORDER_STATUS.COMPLETED];
     if (!allowed.includes(orderItem.order.status)) {
@@ -55,10 +57,14 @@ export class ReviewsService {
       throw new BadRequestException('Sản phẩm không còn tồn tại để đánh giá');
     }
     if (!orderItem.product.product_line_id) {
-      throw new BadRequestException('Sản phẩm không có product line để đánh giá');
+      throw new BadRequestException(
+        'Sản phẩm không có product line để đánh giá',
+      );
     }
 
-    const existed = await this.reviewsRepository.findByOrderItemId(dto.order_item_id);
+    const existed = await this.reviewsRepository.findByOrderItemId(
+      dto.order_item_id,
+    );
     if (existed) {
       throw new ConflictException('Bạn đã đánh giá sản phẩm này rồi');
     }
@@ -116,14 +122,19 @@ export class ReviewsService {
   }
 
   async checkFeedbackByOrderItem(userId: number, orderItemId: number) {
-    const feedback = await this.reviewsRepository.findByOrderItemId(orderItemId);
+    const feedback =
+      await this.reviewsRepository.findByOrderItemId(orderItemId);
     if (!feedback || feedback.user_id !== userId) {
       return { exists: false };
     }
     return { exists: true, feedback };
   }
 
-  async replyFeedback(feedbackId: string, staffId: number, dto: ReplyFeedbackDto) {
+  async replyFeedback(
+    feedbackId: string,
+    staffId: number,
+    dto: ReplyFeedbackDto,
+  ) {
     const current = await this.reviewsRepository.findById(feedbackId);
     if (!current) {
       throw new NotFoundException(`Feedback #${feedbackId} not found`);
@@ -143,7 +154,9 @@ export class ReviewsService {
     return updated;
   }
 
-  private toPublic(f: Feedback & { _id?: unknown; id?: unknown }): FeedbackPublic {
+  private toPublic(
+    f: Feedback & { _id?: unknown; id?: unknown },
+  ): FeedbackPublic {
     return {
       id: String(f.id ?? f._id),
       product_line_id: f.product_line_id,
@@ -162,8 +175,14 @@ export class ReviewsService {
 
   private sanitize(value?: string): string | undefined {
     if (value === undefined || value === null) return value;
-    // strip control chars + null bytes; basic XSS defense-in-depth
-    return value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
+    return value
+      .split('')
+      .filter((c) => {
+        const n = c.charCodeAt(0);
+        return n === 9 || n === 10 || n === 13 || (n >= 32 && n !== 127);
+      })
+      .join('')
+      .trim();
   }
 
   private isDuplicateKeyError(err: unknown): boolean {

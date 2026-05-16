@@ -12,7 +12,11 @@ export class CreateRoleDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiPropertyOptional({ example: 1, description: '1 = active, 0 = inactive', enum: [0, 1] })
+  @ApiPropertyOptional({
+    example: 1,
+    description: '1 = active, 0 = inactive',
+    enum: [0, 1],
+  })
   @IsOptional()
   @IsIn([0, 1])
   is_active?: 0 | 1;

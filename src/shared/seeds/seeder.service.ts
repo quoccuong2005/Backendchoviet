@@ -2,7 +2,10 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { DataSource } from 'typeorm';
-import { Feedback, FeedbackDocument } from '@/features/reviews/entities/feedback.schema';
+import {
+  Feedback,
+  FeedbackDocument,
+} from '@/features/reviews/entities/feedback.schema';
 import { initSeed } from './init-seed';
 import { seedFeedbacks } from './feedback-seed';
 
@@ -38,7 +41,9 @@ export class SeederService implements OnModuleInit {
       if (feedbackCount === 0) {
         await seedFeedbacks(this.dataSource, this.feedbackModel);
       } else {
-        console.log(`✅ Mongo feedbacks already seeded (${feedbackCount} docs), skipping`);
+        console.log(
+          `✅ Mongo feedbacks already seeded (${feedbackCount} docs), skipping`,
+        );
       }
     } catch (error) {
       console.error('❌ Feedback seed failed:', error);

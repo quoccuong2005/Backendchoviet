@@ -36,14 +36,20 @@ export class CreateProductDto {
   @Min(0)
   stock?: number;
 
-  @ApiPropertyOptional({ example: 24990000, description: 'Giá gốc (MSRP) dùng để tính % giảm giá' })
+  @ApiPropertyOptional({
+    example: 24990000,
+    description: 'Giá gốc (MSRP) dùng để tính % giảm giá',
+  })
   @Type(() => Number)
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   default_price?: number;
 
-  @ApiPropertyOptional({ example: 19990000, description: 'Giá hiển thị / giá bán thực tế' })
+  @ApiPropertyOptional({
+    example: 19990000,
+    description: 'Giá hiển thị / giá bán thực tế',
+  })
   @Type(() => Number)
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })

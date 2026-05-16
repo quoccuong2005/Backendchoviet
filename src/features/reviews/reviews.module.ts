@@ -14,7 +14,9 @@ import { ReviewsAdminController } from './reviews.admin.controller';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Feedback.name, schema: FeedbackSchema }]),
+    MongooseModule.forFeature([
+      { name: Feedback.name, schema: FeedbackSchema },
+    ]),
     TypeOrmModule.forFeature([OrderItem]),
     ProductsModule, // ProductLinesService
     AdminsModule, // AdminSessionAuthGuard cần AdminsService

@@ -15,7 +15,11 @@ import { ReviewsService } from './reviews.service';
 import { ReplyFeedbackDto } from './dto/reply-feedback.dto';
 
 @ApiTags('Admin / Reviews')
-@ApiHeader({ name: 'x-auth-signature', description: 'Admin Session ID', required: true })
+@ApiHeader({
+  name: 'x-auth-signature',
+  description: 'Admin Session ID',
+  required: true,
+})
 @UseGuards(AdminSessionAuthGuard)
 @Controller('admin/reviews')
 export class ReviewsAdminController {

@@ -1,6 +1,9 @@
 import { DataSource } from 'typeorm';
 import { Model } from 'mongoose';
-import { Feedback, FeedbackDocument } from '@/features/reviews/entities/feedback.schema';
+import {
+  Feedback,
+  FeedbackDocument,
+} from '@/features/reviews/entities/feedback.schema';
 
 interface SeedProductLine {
   id: number;
@@ -156,5 +159,7 @@ export async function seedFeedbacks(
     );
   }
 
-  console.log(`✅ Synced ProductLine.rate_total / rate_count for ${rateAccumulator.size} lines`);
+  console.log(
+    `✅ Synced ProductLine.rate_total / rate_count for ${rateAccumulator.size} lines`,
+  );
 }

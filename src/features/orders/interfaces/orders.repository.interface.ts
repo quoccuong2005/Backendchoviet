@@ -2,8 +2,7 @@ import { BaseRepositoryInterface } from '@/shared/base/base.interface.repository
 import { Order } from '../entities/order.entity';
 import { FilterOrderDto } from '../dto/filter-order.dto';
 
-export interface OrdersRepositoryInterface
-  extends BaseRepositoryInterface<Order> {
+export interface OrdersRepositoryInterface extends BaseRepositoryInterface<Order> {
   findByUser(userId: number): Promise<Order[]>;
   findOneByIdWithItems(id: number): Promise<Order | null>;
   findAllWithFilters(
