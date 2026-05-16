@@ -10,22 +10,26 @@ import { SUPER_ADMIN_ID } from '@/shared/constants/admin.constant';
 export class PermissionGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const user = request.user as Record<string, unknown>;
+    const user = request.user as Record<string, unknown> | undefined;
 
-    // Super admin bypasses all permission checks
     if (user?.id === SUPER_ADMIN_ID) return true;
-    if ((user?.role as Record<string, unknown>)?.id === SUPER_ADMIN_ID)
-      return true;
+
+    const role = user?.role as
+      | { id?: number; is_active?: number; permissions?: Array<{ method: string; api_path: string }> }
+      | undefined;
+
+    if (!role || role.is_active !== 1) {
+      throw new ForbiddenException('Forbidden resource');
+    }
 
     const targetMethod = request.method as string;
-    const targetPath = request.route?.path as string;
+    const targetPath = this.normalizePath(request.route?.path as string);
+    const permissions = role.permissions ?? [];
 
-    const role = user?.role as Record<string, unknown> | undefined;
-    const permissions =
-      (role?.permissions as Array<{ method: string; api_path: string }>) ?? [];
-
-    const hasPermission = permissions.find(
-      (p) => p.method === targetMethod && p.api_path === targetPath,
+    const hasPermission = permissions.some(
+      (p) =>
+        p.method === targetMethod &&
+        this.normalizePath(p.api_path) === targetPath,
     );
 
     if (!hasPermission) {
@@ -33,5 +37,12 @@ export class PermissionGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  // Strip global prefix /api/v{n} to make matching prefix-agnostic.
+  // Permissions can be seeded with or without "/api/v1" and still match.
+  private normalizePath(path: string): string {
+    if (!path) return '';
+    return path.replace(/^\/api(\/v\d+)?/, '') || '/';
   }
 }

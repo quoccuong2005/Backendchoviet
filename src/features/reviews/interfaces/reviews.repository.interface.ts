@@ -4,19 +4,19 @@ import { FilterFeedbackDto } from '../dto/filter-feedback.dto';
 export interface ReviewsRepositoryInterface {
   create(data: Partial<Feedback>): Promise<FeedbackDocument>;
 
-  findById(id: string): Promise<FeedbackDocument | null>;
+  findById(id: string): Promise<Feedback | null>;
 
-  findByOrderItemId(orderItemId: number): Promise<FeedbackDocument | null>;
+  findByOrderItemId(orderItemId: number): Promise<Feedback | null>;
 
   findByProductLine(
     productLineId: number,
     filters: FilterFeedbackDto,
-  ): Promise<{ data: FeedbackDocument[]; total: number }>;
+  ): Promise<{ data: Feedback[]; total: number }>;
 
-  findByUser(userId: number): Promise<FeedbackDocument[]>;
+  findByUser(userId: number): Promise<Feedback[]>;
 
   pushReply(
     id: string,
     reply: { staff_id: number; content: string },
-  ): Promise<FeedbackDocument | null>;
+  ): Promise<Feedback | null>;
 }

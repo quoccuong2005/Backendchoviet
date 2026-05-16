@@ -16,20 +16,23 @@ export class ReviewsRepository implements ReviewsRepositoryInterface {
     return this.feedbackModel.create(data);
   }
 
-  async findById(id: string): Promise<FeedbackDocument | null> {
-    return this.feedbackModel.findById(id).exec();
+  async findById(id: string): Promise<Feedback | null> {
+    return this.feedbackModel.findById(id).lean<Feedback>().exec();
   }
 
-  async findByOrderItemId(orderItemId: number): Promise<FeedbackDocument | null> {
-    return this.feedbackModel.findOne({ order_item_id: orderItemId }).exec();
+  async findByOrderItemId(orderItemId: number): Promise<Feedback | null> {
+    return this.feedbackModel
+      .findOne({ order_item_id: orderItemId })
+      .lean<Feedback>()
+      .exec();
   }
 
   async findByProductLine(
     productLineId: number,
     filters: FilterFeedbackDto,
-  ): Promise<{ data: FeedbackDocument[]; total: number }> {
+  ): Promise<{ data: Feedback[]; total: number }> {
     const filter: Record<string, unknown> = { product_line_id: productLineId };
-    if (filters.rate) filter.rate = filters.rate;
+    if (filters.rate !== undefined) filter.rate = filters.rate;
 
     const skip = (filters.page - 1) * filters.limit;
 
@@ -39,6 +42,7 @@ export class ReviewsRepository implements ReviewsRepositoryInterface {
         .sort({ created_at: -1 })
         .skip(skip)
         .limit(filters.limit)
+        .lean<Feedback[]>()
         .exec(),
       this.feedbackModel.countDocuments(filter).exec(),
     ]);
@@ -46,23 +50,25 @@ export class ReviewsRepository implements ReviewsRepositoryInterface {
     return { data, total };
   }
 
-  async findByUser(userId: number): Promise<FeedbackDocument[]> {
+  async findByUser(userId: number): Promise<Feedback[]> {
     return this.feedbackModel
       .find({ user_id: userId })
       .sort({ created_at: -1 })
+      .lean<Feedback[]>()
       .exec();
   }
 
   async pushReply(
     id: string,
     reply: { staff_id: number; content: string },
-  ): Promise<FeedbackDocument | null> {
+  ): Promise<Feedback | null> {
     return this.feedbackModel
       .findByIdAndUpdate(
         id,
         { $push: { replies: { ...reply, created_at: new Date() } } },
         { new: true },
       )
+      .lean<Feedback>()
       .exec();
   }
 }

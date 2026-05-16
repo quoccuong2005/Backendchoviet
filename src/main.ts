@@ -67,7 +67,9 @@ async function bootstrap() {
   const reflector = app.get(Reflector);
   app.useGlobalInterceptors(
     new ResponseTransformInterceptor(reflector),
-    new ClassSerializerInterceptor(reflector),
+    new ClassSerializerInterceptor(reflector, {
+      enableCircularCheck: true,
+    }),
   );
 
   const config = new DocumentBuilder()

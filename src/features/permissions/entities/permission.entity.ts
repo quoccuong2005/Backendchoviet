@@ -1,7 +1,9 @@
-import { Column, Entity, ManyToMany } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 import { BaseEntity } from '@/shared/base/base.entity';
 
 @Entity('permissions')
+@Index('idx_permission_method_path', ['method', 'api_path'])
+@Index('idx_permission_module', ['module'])
 export class Permission extends BaseEntity {
   @Column({ length: 255 })
   name: string;

@@ -15,7 +15,20 @@ export class FeedbackReply {
 
 export const FeedbackReplySchema = SchemaFactory.createForClass(FeedbackReply);
 
-@Schema({ collection: 'feedbacks', timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' } })
+@Schema({
+  collection: 'feedbacks',
+  timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
+  versionKey: false,
+  toJSON: {
+    virtuals: true,
+    transform: (_doc, ret: Record<string, unknown>) => {
+      ret.id = ret._id;
+      delete ret._id;
+      return ret;
+    },
+  },
+  toObject: { virtuals: true },
+})
 export class Feedback {
   @Prop({ type: Number, required: true, index: true })
   product_line_id: number;
@@ -49,3 +62,4 @@ export type FeedbackDocument = HydratedDocument<Feedback>;
 export const FeedbackSchema = SchemaFactory.createForClass(Feedback);
 
 FeedbackSchema.index({ product_line_id: 1, created_at: -1 });
+FeedbackSchema.index({ user_id: 1, created_at: -1 });

@@ -1,5 +1,13 @@
-import { Body, Controller, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Types } from 'mongoose';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
 import { CurrentUser } from '@/shared/decorators/current-user.decorator';
 import { ResponseMessage } from '@/shared/decorators/customize';
@@ -21,6 +29,9 @@ export class ReviewsAdminController {
     @CurrentUser() admin: { id: number },
     @Body() dto: ReplyFeedbackDto,
   ) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid feedback id');
+    }
     return this.reviewsService.replyFeedback(id, admin.id, dto);
   }
 }
