@@ -42,7 +42,8 @@ export class OrdersRepository
   ): Promise<{ data: Order[]; total: number }> {
     const query = this.orders_repo
       .createQueryBuilder('o')
-      .leftJoinAndSelect('o.user', 'user')
+      .leftJoin('o.user', 'user')
+      .addSelect(['user.id', 'user.name', 'user.email'])
       .where('o.is_deleted = 0');
 
     if (filters.status) {
