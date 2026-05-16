@@ -28,22 +28,15 @@ export class ProductLinesRepository
       .createQueryBuilder('pl')
       .leftJoinAndSelect('pl.category', 'category')
       .leftJoinAndSelect('pl.products', 'products', 'products.is_deleted = 0')
-      .leftJoin('pl.images', 'images', 'images.is_deleted = 0')
-      .addSelect(['images.id', 'images.url', 'images.sort_order'])
+      .leftJoinAndSelect('pl.images', 'images', 'images.is_deleted = 0')
       .where('pl.id = :id', { id })
+      .andWhere('(pl.is_deleted = 0 OR pl.is_deleted IS NULL)')
       .orderBy('images.sort_order', 'ASC')
       .getOne();
 
     if (!productLine) return null;
 
-    return {
-      ...productLine,
-      images: productLine.images?.map((image) => ({
-        id: image.id,
-        url: image.url,
-        sort_order: image.sort_order,
-      })),
-    } as ProductLine;
+    return productLine;
   }
 
   /**
@@ -65,10 +58,8 @@ export class ProductLinesRepository
   ): Promise<{ data: ProductLine[]; total: number }> {
     const query = this.productLinesRepo
       .createQueryBuilder('pl')
-      // Lấy thêm relations để FE có thể hiển thị ảnh đại diện và đếm số variants
-      .leftJoin('pl.images', 'images', 'images.is_deleted = 0')
-      .addSelect(['images.id', 'images.url', 'images.sort_order']);
-    // .leftJoinAndSelect('pl.products', 'products');
+      .where('(pl.is_deleted = 0 OR pl.is_deleted IS NULL)')
+      .leftJoinAndSelect('pl.images', 'images', 'images.is_deleted = 0');
 
     // Lọc theo category
     if (filters.category_id) {
@@ -92,27 +83,34 @@ export class ProductLinesRepository
       });
     }
 
-    // Sắp xếp
+    // Sắp xếp theo thực thể chính (ProductLine)
     const sortField = filters.sort || 'id';
     const sortOrder = filters.order || 'DESC';
     query.orderBy(`pl.${sortField}`, sortOrder);
 
-    // Xử lý relation sorting nếu lấy id ASC/DESC để đảm bảo image đầu tiên là ảnh chính
-    query.addOrderBy('images.sort_order', 'ASC');
+    // QUAN TRỌNG: KHÔNG dùng addOrderBy trên bảng join 'images' ở đây
+    // vì nó sẽ làm sai lệch câu lệnh SELECT DISTINCT khi phân trang.
 
     // Phân trang
     query.skip(filters.skip).take(filters.limit);
 
     const [data, total] = await query.getManyAndCount();
 
-    const trimmed = data.map((productLine) => ({
-      ...productLine,
-      images: productLine.images?.map((image) => ({
-        id: image.id,
-        url: image.url,
-        sort_order: image.sort_order,
-      })),
-    }));
+    const trimmed = data.map((productLine) => {
+      // Sắp xếp images bằng code JS để đảm bảo thứ tự hiển thị
+      const sortedImages = (productLine.images || []).sort(
+        (a, b) => (a.sort_order || 0) - (b.sort_order || 0),
+      );
+
+      return {
+        ...productLine,
+        images: sortedImages.map((image) => ({
+          id: image.id,
+          url: image.url,
+          sort_order: image.sort_order,
+        })),
+      };
+    });
 
     return { data: trimmed as ProductLine[], total };
   }
