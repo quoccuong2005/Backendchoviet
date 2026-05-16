@@ -23,7 +23,7 @@ export class ProductImagesRepository
    */
   async findByProductLineId(productLineId: number): Promise<ProductImage[]> {
     return this.productImagesRepo.find({
-      where: { product_line_id: productLineId },
+      where: { product_line_id: productLineId, is_deleted: 0 },
       order: { sort_order: 'ASC' },
     });
   }

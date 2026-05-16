@@ -17,6 +17,11 @@ export class UpdateProductDto {
   @IsPositive()
   product_line_id?: number;
 
+  @ApiPropertyOptional({ example: 'iPhone 15 Pro Max - Xanh Titan' })
+  @IsOptional()
+  @IsString()
+  name?: string;
+
   @ApiPropertyOptional({
     example:
       'https://res.cloudinary.com/example/image/upload/v1/ecommerce/product.png',

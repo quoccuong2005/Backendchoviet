@@ -28,7 +28,7 @@ export class ProductLinesRepository
       .createQueryBuilder('pl')
       .leftJoinAndSelect('pl.category', 'category')
       .leftJoinAndSelect('pl.products', 'products', 'products.is_deleted = 0')
-      .leftJoin('pl.images', 'images')
+      .leftJoin('pl.images', 'images', 'images.is_deleted = 0')
       .addSelect(['images.id', 'images.url', 'images.sort_order'])
       .where('pl.id = :id', { id })
       .orderBy('images.sort_order', 'ASC')
@@ -39,6 +39,7 @@ export class ProductLinesRepository
     return {
       ...productLine,
       images: productLine.images?.map((image) => ({
+        id: image.id,
         url: image.url,
         sort_order: image.sort_order,
       })),
@@ -65,7 +66,7 @@ export class ProductLinesRepository
     const query = this.productLinesRepo
       .createQueryBuilder('pl')
       // Lấy thêm relations để FE có thể hiển thị ảnh đại diện và đếm số variants
-      .leftJoin('pl.images', 'images')
+      .leftJoin('pl.images', 'images', 'images.is_deleted = 0')
       .addSelect(['images.id', 'images.url', 'images.sort_order']);
     // .leftJoinAndSelect('pl.products', 'products');
 
@@ -100,6 +101,7 @@ export class ProductLinesRepository
     const trimmed = data.map((productLine) => ({
       ...productLine,
       images: productLine.images?.map((image) => ({
+        id: image.id,
         url: image.url,
         sort_order: image.sort_order,
       })),

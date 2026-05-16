@@ -56,6 +56,8 @@ export abstract class BaseRepositoryAbstract<
   }
 
   async softDelete(id: number): Promise<boolean> {
+    // Kết hợp cả softDelete của TypeORM (set deleted_at) và update is_deleted = 1
+    await this.repository.softDelete(id);
     const result = await this.repository.update(id, { is_deleted: 1 } as any);
     return (result.affected ?? 0) > 0;
   }
