@@ -5,6 +5,7 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -13,6 +14,8 @@ import { PermissionGuard } from '@/shared/guards/permission.guard';
 import { ResponseMessage } from '@/shared/decorators/customize';
 import { OrdersService } from './orders.service';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { FilterOrderDto } from './dto/filter-order.dto';
+import { buildPaginationResponse } from '@/shared/utils/pagination.util';
 
 @ApiTags('Admin / Orders')
 @ApiHeader({
@@ -25,11 +28,12 @@ import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 export class OrdersAdminController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @ApiOperation({ summary: '[Admin] Get all orders' })
+  @ApiOperation({ summary: '[Admin] Get all orders with filter & pagination' })
   @ResponseMessage('Orders retrieved successfully')
   @Get()
-  getAllOrders() {
-    return this.ordersService.findAll();
+  async getAllOrders(@Query() filters: FilterOrderDto) {
+    const { data, total } = await this.ordersService.getListWithFilters(filters);
+    return buildPaginationResponse(filters, { items: data, count: total });
   }
 
   @ApiOperation({ summary: '[Admin] Get order detail with items' })

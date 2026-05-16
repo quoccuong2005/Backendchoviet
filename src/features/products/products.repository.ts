@@ -43,6 +43,9 @@ export class ProductsRepository
    */
   async findByIds(ids: number[]): Promise<Product[]> {
     if (ids.length === 0) return [];
-    return this.productsRepo.find({ where: { id: In(ids) } });
+    return this.productsRepo.find({
+      where: { id: In(ids) },
+      relations: ['product_line'],
+    });
   }
 }
