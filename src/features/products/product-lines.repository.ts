@@ -118,4 +118,16 @@ export class ProductLinesRepository
   async incrementViewCount(id: number): Promise<void> {
     await this.productLinesRepo.increment({ id }, 'view_count', 1);
   }
+
+  async incrementRating(id: number, rate: number): Promise<void> {
+    await this.productLinesRepo
+      .createQueryBuilder()
+      .update(ProductLine)
+      .set({
+        rate_total: () => `rate_total + ${rate}`,
+        rate_count: () => `rate_count + 1`,
+      })
+      .where('id = :id', { id })
+      .execute();
+  }
 }

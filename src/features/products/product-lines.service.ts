@@ -108,6 +108,13 @@ export class ProductLinesService extends BaseServiceAbstract<ProductLine> {
   }
 
   /**
+   * Cộng dồn rating khi có feedback mới: rate_total += rate, rate_count += 1.
+   */
+  async incrementRating(id: number, rate: number): Promise<void> {
+    await this.product_lines_repository.incrementRating(id, rate);
+  }
+
+  /**
    * Xóa mềm ProductLine theo id
    */
   async deleteProductLine(id: number): Promise<void> {

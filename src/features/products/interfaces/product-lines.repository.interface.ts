@@ -29,4 +29,9 @@ export interface ProductLinesRepositoryInterface extends BaseRepositoryInterface
   ): Promise<{ data: ProductLine[]; total: number }>;
 
   incrementViewCount(id: number): Promise<void>;
+
+  /**
+   * Cộng dồn rate khi user feedback mới: rate_total += rate, rate_count += 1
+   */
+  incrementRating(id: number, rate: number): Promise<void>;
 }
