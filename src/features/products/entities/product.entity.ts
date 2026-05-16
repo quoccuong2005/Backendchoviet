@@ -25,6 +25,12 @@ export class Product extends BaseEntity {
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   price: number;
 
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  default_price?: number;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  display_price?: number;
+
   @Column({ type: 'int', default: 0 })
   stock: number;
 }
