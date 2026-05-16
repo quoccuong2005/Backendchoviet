@@ -27,6 +27,7 @@ import type { OrdersRepositoryInterface } from './interfaces/orders.repository.i
 import { CreateOrderDto } from './dto/create-order.dto';
 import { CancelOrderDto } from './dto/cancel-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
+import { FilterOrderDto } from './dto/filter-order.dto';
 import { assertTransition } from './utils/order-state-machine';
 
 @Injectable()
@@ -136,10 +137,16 @@ export class OrdersService extends BaseServiceAbstract<Order> {
       // Tạo OrderItems (snapshot giá + tên + sku + ảnh)
       const orderItems = dto.items.map((item) => {
         const product = products.find((p) => p.id === item.product_id)!;
+        // Snapshot tên đầy đủ: ProductLine Name (Product Name)
+        // Ví dụ: Áo sơ mi nam (Size L)
+        const fullName = product.product_line
+          ? `${product.product_line.name} (${product.name})`
+          : product.name;
+
         return manager.create(OrderItem, {
           order_id: savedOrder.id,
           product_id: product.id,
-          product_name: product.name,
+          product_name: fullName,
           sku: product.sku,
           unit_price: Number(product.price),
           quantity: item.quantity,
@@ -295,5 +302,9 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     if (dto.status === ORDER_STATUS.COMPLETED) update.completed_at = new Date();
 
     return this.orders_repository.update(id, update);
+  }
+
+  async getListWithFilters(filters: FilterOrderDto) {
+    return this.orders_repository.findAllWithFilters(filters);
   }
 }
