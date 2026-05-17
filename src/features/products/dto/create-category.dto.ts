@@ -11,4 +11,9 @@ export class CreateCategoryDto {
   @IsOptional()
   @IsString()
   image_url?: string;
+
+  @ApiPropertyOptional({ example: 'Description of the category' })
+  @IsOptional()
+  @IsString()
+  description?: string;
 }
