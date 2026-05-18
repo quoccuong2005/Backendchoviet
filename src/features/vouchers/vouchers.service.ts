@@ -15,6 +15,7 @@ import type { VouchersRepositoryInterface } from './interfaces/vouchers.reposito
 import type { UserVouchersRepositoryInterface } from './interfaces/user-vouchers.repository.interface';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { UpdateVoucherDto } from './dto/update-voucher.dto';
+import { FilterVoucherDto } from './dto/filter-voucher.dto';
 
 @Injectable()
 export class VouchersService extends BaseServiceAbstract<Voucher> {
@@ -329,11 +330,27 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
   // ── Admin methods ──────────────────────────────────────────────────────
 
   /**
-   * Get all vouchers (admin).
+   * Get all vouchers (admin) with optional filters.
    */
-  async adminGetVouchers(): Promise<Voucher[]> {
-    const { items } = await this.vouchersRepository.findAll();
-    return items;
+  async adminGetVouchers(
+    filters?: FilterVoucherDto,
+  ): Promise<{ data: Voucher[]; total: number }> {
+    if (filters) {
+      return this.vouchersRepository.findAllWithFilters(filters);
+    }
+    const { items, count } = await this.vouchersRepository.findAll();
+    return { data: items, total: count };
+  }
+
+  /**
+   * Get single voucher detail (admin).
+   */
+  async adminGetVoucherDetail(id: number): Promise<Voucher> {
+    const voucher = await this.vouchersRepository.findOneById(id);
+    if (!voucher) {
+      throw new BadRequestException('Mã giảm giá không tồn tại');
+    }
+    return voucher;
   }
 
   /**
@@ -357,7 +374,19 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     dto: UpdateVoucherDto,
   ): Promise<Voucher> {
     const patch: Partial<Voucher> = {};
+    if (dto.name !== undefined) patch.name = dto.name;
+    if (dto.type !== undefined) patch.type = dto.type as any;
+    if (dto.scope !== undefined) patch.scope = dto.scope as any;
+    if (dto.category_id !== undefined) patch.category_id = dto.category_id;
+    if (dto.discount_value !== undefined)
+      patch.discount_value = dto.discount_value;
+    if (dto.min_order_amount !== undefined)
+      patch.min_order_amount = dto.min_order_amount;
+    if (dto.max_discount_amount !== undefined)
+      patch.max_discount_amount = dto.max_discount_amount;
     if (dto.quantity !== undefined) patch.quantity = dto.quantity;
+    if (dto.start_date !== undefined)
+      patch.start_date = new Date(dto.start_date);
     if (dto.end_date !== undefined) patch.end_date = new Date(dto.end_date);
     if (dto.is_active !== undefined) patch.is_active = dto.is_active ? 1 : 0;
     return this.vouchersRepository.update(id, patch);

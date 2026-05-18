@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,6 +26,8 @@ import { ResponseMessage } from '@/shared/decorators/customize';
 import { VouchersService } from './vouchers.service';
 import { CreateVoucherDto } from './dto/create-voucher.dto';
 import { UpdateVoucherDto } from './dto/update-voucher.dto';
+import { FilterVoucherDto } from './dto/filter-voucher.dto';
+import { buildPaginationResponse } from '@/shared/utils/pagination.util';
 
 @ApiTags('Admin / Vouchers')
 @ApiHeader({
@@ -90,8 +93,31 @@ export class AdminVouchersController {
   })
   @ResponseMessage('Vouchers retrieved successfully')
   @Get()
-  async getAllVouchers() {
-    return this.vouchersService.adminGetVouchers();
+  async getAllVouchers(@Query() filters: FilterVoucherDto) {
+    const { data, total } =
+      await this.vouchersService.adminGetVouchers(filters);
+    return buildPaginationResponse(filters, { items: data, count: total });
+  }
+
+  @ApiOperation({
+    summary: '[Admin] Chi tiết mã giảm giá',
+    description: 'Lấy thông tin chi tiết của một mã giảm giá theo ID',
+  })
+  @ApiParam({
+    name: 'id',
+    type: 'number',
+    required: true,
+    description: 'ID của mã giảm giá cần lấy chi tiết',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Thông tin chi tiết voucher',
+  })
+  @ResponseMessage('Voucher retrieved successfully')
+  @Get(':id')
+  async getVoucherDetail(@Param('id', ParseIntPipe) id: number) {
+    return this.vouchersService.adminGetVoucherDetail(id);
   }
 
   @ApiOperation({

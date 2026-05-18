@@ -59,6 +59,7 @@ export class ProductLinesRepository
     const query = this.productLinesRepo
       .createQueryBuilder('pl')
       .where('(pl.is_deleted = 0 OR pl.is_deleted IS NULL)')
+      .leftJoinAndSelect('pl.category', 'category')
       .leftJoinAndSelect('pl.images', 'images', 'images.is_deleted = 0');
 
     // Lọc theo category
