@@ -139,6 +139,28 @@ export async function initSeed(dataSource: DataSource) {
       module: 'Roles',
       description: 'Assign or update permissions for role',
     },
+    // Orders (Admin)
+    {
+      name: 'View Orders',
+      api_path: '/admin/orders',
+      method: 'GET',
+      module: 'Orders',
+      description: 'List all orders with filters and pagination',
+    },
+    {
+      name: 'View Order Detail',
+      api_path: '/admin/orders/:id',
+      method: 'GET',
+      module: 'Orders',
+      description: 'Get order detail by ID with items',
+    },
+    {
+      name: 'Update Order Status',
+      api_path: '/admin/orders/:id/status',
+      method: 'PATCH',
+      module: 'Orders',
+      description: 'Update order status by admin',
+    },
     // Admins
     {
       name: 'View Admins',
