@@ -1,5 +1,14 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { createHash, randomUUID } from 'crypto';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Queue } from 'bullmq';
+import { createHash, randomInt } from 'crypto';
 import { instanceToPlain } from 'class-transformer';
 import { comparePassword } from '@/shared/utils/hash.util';
 import { CacheService } from '@/core/cache/cache.service';
@@ -10,13 +19,26 @@ import { RegisterDto } from './dto/register.dto';
 import { RegisterAdminDto } from './dto/register-admin.dto';
 import { LoginDto } from './dto/login.dto';
 import { AdminLoginDto } from './dto/admin-login.dto';
+import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { User } from '../users/entities/user.entity';
 import { Admin } from '../admins/entities/admin.entity';
+import {
+  EMAIL_OTP_JOB,
+  EMAIL_OTP_QUEUE,
+} from '../../shared/constants/auth.constants';
 
 export interface SessionResponse {
   sessionId: string;
   user: User;
 }
+
+export interface RegisterOtpResponse {
+  email: string;
+  expiresIn: number;
+  resendCooldown: number;
+}
+
+const OTP_MAX_ATTEMPTS = 5;
 
 @Injectable()
 export class AuthService {
@@ -24,12 +46,21 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly adminsService: AdminsService,
     private readonly cacheService: CacheService,
+    @Inject(EMAIL_OTP_QUEUE)
+    private readonly emailOtpQueue: Queue,
   ) {}
 
-  async register(dto: RegisterDto): Promise<SessionResponse> {
-    const user = await this.usersService.createUser(dto);
-    const sessionId = await this.createSession(user);
-    return { sessionId, user };
+  async register(dto: RegisterDto): Promise<RegisterOtpResponse> {
+    const user = await this.usersService.createOrUpdateUnverifiedUser(dto);
+    const email = this.normalizeEmail(user.email);
+
+    await this.enqueueOtpEmail(email);
+
+    return {
+      email,
+      expiresIn: REDIS_TTL.EMAIL_OTP,
+      resendCooldown: REDIS_TTL.EMAIL_OTP_RESEND,
+    };
   }
 
   async registerAdmin(dto: RegisterAdminDto): Promise<SessionResponse> {
@@ -46,6 +77,10 @@ export class AuthService {
 
     if (!user || !user.password) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (user.is_verified === 0) {
+      throw new UnauthorizedException('Email not verified');
     }
 
     // Bước 2: So sánh password với hash bcrypt trong DB
@@ -74,12 +109,115 @@ export class AuthService {
     return { sessionId, user: admin as unknown as User };
   }
 
+  async verifyOtp(dto: VerifyOtpDto): Promise<SessionResponse> {
+    const email = this.normalizeEmail(dto.email);
+    const user = await this.usersService.findByEmail(email);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const cachedOtp = await this.cacheService.get(REDIS_KEYS.EMAIL_OTP(email));
+    if (!cachedOtp) {
+      throw new BadRequestException('OTP expired or invalid');
+    }
+
+    if (dto.otp !== cachedOtp) {
+      const attempts = await this.incrementOtpAttempts(email);
+      if (attempts >= OTP_MAX_ATTEMPTS) {
+        await this.clearOtpKeys(email);
+        throw new BadRequestException('OTP expired or invalid');
+      }
+      throw new BadRequestException('Invalid OTP');
+    }
+
+    await this.clearOtpKeys(email);
+
+    const verifiedUser =
+      user.is_verified === 1
+        ? user
+        : await this.usersService.markVerified(user.id);
+
+    const sessionId = await this.createSession(verifiedUser);
+    return { sessionId, user: verifiedUser };
+  }
+
   async logout(sessionId: string): Promise<void> {
     await this.cacheService.del(REDIS_KEYS.SESSION(sessionId));
   }
 
   async logoutAdmin(sessionId: string): Promise<void> {
     await this.cacheService.del(REDIS_KEYS.SESSION(sessionId));
+  }
+
+  private async enqueueOtpEmail(email: string): Promise<void> {
+    const resendKey = REDIS_KEYS.EMAIL_OTP_RESEND(email);
+    const resendBlocked = await this.cacheService.exists(resendKey);
+
+    if (resendBlocked) {
+      throw new HttpException(
+        'OTP already sent. Please wait before requesting again',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
+    const otp = this.generateOtp();
+    await Promise.all([
+      this.cacheService.set(
+        REDIS_KEYS.EMAIL_OTP(email),
+        otp,
+        REDIS_TTL.EMAIL_OTP,
+      ),
+      this.cacheService.set(
+        REDIS_KEYS.EMAIL_OTP_ATTEMPTS(email),
+        '0',
+        REDIS_TTL.EMAIL_OTP_ATTEMPTS,
+      ),
+      this.cacheService.set(resendKey, '1', REDIS_TTL.EMAIL_OTP_RESEND),
+    ]);
+
+    const expiresInMinutes = Math.ceil(REDIS_TTL.EMAIL_OTP / 60);
+
+    await this.emailOtpQueue.add(
+      EMAIL_OTP_JOB,
+      { email, otp, expiresInMinutes },
+      {
+        attempts: 3,
+        backoff: {
+          type: 'exponential',
+          delay: 1000,
+        },
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
+    );
+  }
+
+  private async incrementOtpAttempts(email: string): Promise<number> {
+    const attemptsKey = REDIS_KEYS.EMAIL_OTP_ATTEMPTS(email);
+    const attempts = await this.cacheService.incr(attemptsKey);
+
+    if (attempts === 1) {
+      await this.cacheService.expire(attemptsKey, REDIS_TTL.EMAIL_OTP_ATTEMPTS);
+    }
+
+    return attempts;
+  }
+
+  private async clearOtpKeys(email: string): Promise<void> {
+    await Promise.all([
+      this.cacheService.del(REDIS_KEYS.EMAIL_OTP(email)),
+      this.cacheService.del(REDIS_KEYS.EMAIL_OTP_ATTEMPTS(email)),
+      this.cacheService.del(REDIS_KEYS.EMAIL_OTP_RESEND(email)),
+    ]);
+  }
+
+  private generateOtp(): string {
+    return randomInt(100000, 1000000).toString();
+  }
+
+  private normalizeEmail(email: string): string {
+    return email.trim().toLowerCase();
   }
 
   private async createSession(

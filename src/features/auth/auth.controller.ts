@@ -20,6 +20,7 @@ import { RegisterDto } from './dto/register.dto';
 import { RegisterAdminDto } from './dto/register-admin.dto';
 import { LoginDto } from './dto/login.dto';
 import { AdminLoginDto } from './dto/admin-login.dto';
+import { VerifyOtpDto } from './dto/verify-otp.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -31,11 +32,20 @@ export class AuthController {
   // @Body(): từ @nestjs/common — parse request body → DTO, apply class-validator
   // @ResponseMessage: từ @shared/decorators — thêm message vào API response
   @ApiOperation({ summary: 'Register a new user account' })
-  @ResponseMessage('User registered successfully')
+  @ResponseMessage('OTP sent to email')
   @Public()
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  @ApiOperation({ summary: 'Verify email OTP and activate account' })
+  @ResponseMessage('OTP verified successfully')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Post('verify-otp')
+  verifyOtp(@Body() dto: VerifyOtpDto) {
+    return this.authService.verifyOtp(dto);
   }
 
   // @HttpCode(200): mặc định POST trả 201, override về 200 cho login
