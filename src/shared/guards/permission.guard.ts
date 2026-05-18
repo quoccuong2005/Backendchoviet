@@ -20,7 +20,7 @@ export class PermissionGuard implements CanActivate {
     const rawUrl = (request.originalUrl ?? request.url) as string;
 
     this.logger.debug(
-      `[GUARD-IN] ${rawMethod} ${rawUrl} | route.path="${rawRoutePath}" | user.id=${user?.id} role.id=${(user?.role as any)?.id} role.name=${(user?.role as any)?.name}`,
+      `[GUARD-IN] ${rawMethod} ${rawUrl} | route.path="${rawRoutePath}" | user.id=${String(user?.id)} role.id=${(user?.role as any)?.id} role.name=${(user?.role as any)?.name}`,
     );
 
     if (!user) {
@@ -32,7 +32,9 @@ export class PermissionGuard implements CanActivate {
 
     // Coerce in case DB driver returns id as string (BIGINT etc.)
     if (Number(user.id) === SUPER_ADMIN_ID) {
-      this.logger.debug(`[GUARD-ALLOW] SUPER_ADMIN bypass user.id=${user.id}`);
+      this.logger.debug(
+        `[GUARD-ALLOW] SUPER_ADMIN bypass user.id=${String(user.id)}`,
+      );
       return true;
     }
 
@@ -47,7 +49,7 @@ export class PermissionGuard implements CanActivate {
 
     if (!role) {
       this.logger.warn(
-        `[GUARD-DENY] user.id=${user.id} has no role attached. Keys on user: ${Object.keys(user).join(',')}`,
+        `[GUARD-DENY] user.id=${String(user.id)} has no role attached. Keys on user: ${Object.keys(user).join(',')}`,
       );
       throw new ForbiddenException('FORBIDDEN_NO_ROLE');
     }
