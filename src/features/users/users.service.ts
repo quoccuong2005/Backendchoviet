@@ -50,7 +50,53 @@ export class UsersService extends BaseServiceAbstract<User> {
     const hashed = await hashPassword(dto.password);
 
     // Bước 3: Tạo user qua repository (theo chain BaseService → BaseRepository → TypeORM)
-    return this.users_repository.create({ ...dto, password: hashed });
+    return this.users_repository.create({
+      ...dto,
+      password: hashed,
+      is_verified: 1,
+    });
+  }
+
+  async createOrUpdateUnverifiedUser(dto: CreateUserDto): Promise<User> {
+    const email = dto.email.trim().toLowerCase();
+    const username = dto.username.trim();
+
+    const [existingEmail, existingUsername] = await Promise.all([
+      this.users_repository.findByEmail(email),
+      this.users_repository.findByUsername(username),
+    ]);
+
+    if (existingEmail && existingEmail.is_verified !== 0) {
+      throw new ConflictException('Email already in use');
+    }
+
+    const hashed = await hashPassword(dto.password);
+
+    if (existingEmail && existingEmail.is_verified === 0) {
+      if (existingUsername && existingUsername.id !== existingEmail.id) {
+        throw new ConflictException('Username already taken');
+      }
+
+      return this.users_repository.update(existingEmail.id, {
+        ...dto,
+        email,
+        username,
+        password: hashed,
+        is_verified: 0,
+      } as Partial<User>);
+    }
+
+    if (existingUsername) {
+      throw new ConflictException('Username already taken');
+    }
+
+    return this.users_repository.create({
+      ...dto,
+      email,
+      username,
+      password: hashed,
+      is_verified: 0,
+    });
   }
 
   async findByEmail(email: string): Promise<User | null> {
@@ -75,6 +121,12 @@ export class UsersService extends BaseServiceAbstract<User> {
     // Xóa cache sau khi update để request tiếp theo đọc lại data mới từ MySQL
     await this.invalidateUserCache(id);
     return updated;
+  }
+
+  async markVerified(id: number): Promise<User> {
+    return this.users_repository.update(id, {
+      is_verified: 1,
+    } as Partial<User>);
   }
 
   async changePassword(

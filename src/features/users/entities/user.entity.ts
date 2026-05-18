@@ -53,6 +53,9 @@ export class User extends BaseEntity {
   @Column({ type: 'tinyint', default: 0 })
   is_change: number;
 
+  @Column({ type: 'tinyint', default: 0 })
+  is_verified: number;
+
   @Column({ default: 0 })
   login_streak: number;
 

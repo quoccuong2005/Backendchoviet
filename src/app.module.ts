@@ -8,6 +8,7 @@ import databaseConfig from './config/database.config';
 import mongoConfig from './config/mongo.config';
 import redisConfig from './config/redis.config';
 import jwtConfig from './config/jwt.config';
+import mailConfig from './config/mail.config';
 
 import { MysqlModule } from './core/database/mysql.module';
 import { MongoModule } from './core/database/mongo.module';
@@ -27,6 +28,7 @@ import { OrdersModule } from './features/orders/orders.module';
 import { PaymentsModule } from './features/payments/payments.module';
 import { VouchersModule } from './features/vouchers/vouchers.module';
 import { ReviewsModule } from './features/reviews/reviews.module';
+import { ContentsModule } from './features/contents/contents.module';
 
 import { SeederModule } from './shared/seeds/seeder.module';
 
@@ -37,7 +39,7 @@ import { AppService } from './app.service';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [databaseConfig, mongoConfig, redisConfig, jwtConfig],
+      load: [databaseConfig, mongoConfig, redisConfig, jwtConfig, mailConfig],
       validationSchema: Joi.object({
         NODE_ENV: Joi.string()
           .valid('development', 'staging', 'production')
@@ -54,6 +56,11 @@ import { AppService } from './app.service';
         REDIS_PORT: Joi.number().default(6379),
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRES_IN: Joi.string().default('7d'),
+        MAIL_HOST: Joi.string().required(),
+        MAIL_PORT: Joi.number().required(),
+        MAIL_USER: Joi.string().required(),
+        MAIL_PASSWORD: Joi.string().required(),
+        MAIL_FROM: Joi.string().allow('').optional(),
         CLOUDINARY_CLOUD_NAME: Joi.string().required(),
         CLOUDINARY_API_KEY: Joi.string().required(),
         CLOUDINARY_API_SECRET: Joi.string().required(),
@@ -77,6 +84,7 @@ import { AppService } from './app.service';
     PaymentsModule,
     VouchersModule,
     ReviewsModule,
+    ContentsModule,
     SeederModule,
     CloudinaryModule,
     // Feature modules — add here as you scaffold with /be-crud

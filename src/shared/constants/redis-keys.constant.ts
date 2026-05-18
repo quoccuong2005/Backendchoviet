@@ -2,6 +2,8 @@ export const REDIS_KEYS = {
   // Auth
   REFRESH_TOKEN: (userId: number) => `auth:refresh_token:${userId}`,
   EMAIL_OTP: (email: string) => `auth:otp:${email}`,
+  EMAIL_OTP_ATTEMPTS: (email: string) => `auth:otp_attempts:${email}`,
+  EMAIL_OTP_RESEND: (email: string) => `auth:otp_resend:${email}`,
   RESET_PASSWORD_TOKEN: (token: string) => `auth:reset_pwd:${token}`,
 
   // Product
@@ -41,6 +43,8 @@ export const REDIS_KEYS = {
 export const REDIS_TTL = {
   REFRESH_TOKEN: 7 * 24 * 60 * 60, // 7 days
   EMAIL_OTP: 5 * 60, // 5 minutes
+  EMAIL_OTP_ATTEMPTS: 5 * 60, // 5 minutes
+  EMAIL_OTP_RESEND: 60, // 1 minute
   RESET_PASSWORD_TOKEN: 15 * 60, // 15 minutes
   PRODUCT_DETAIL_CACHE: 10 * 60, // 10 minutes
   PRODUCT_LIST_CACHE: 5 * 60, // 5 minutes
