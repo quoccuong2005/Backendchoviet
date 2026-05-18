@@ -50,6 +50,7 @@
 | fb_id | VARCHAR(255) | UNIQUE INDEX, nullable |
 | is_deleted | TINYINT(1) | DEFAULT 0 — soft delete flag |
 | is_change | TINYINT(1) | DEFAULT 0 — Redis→MySQL sync flag |
+| is_verified | TINYINT(1) | DEFAULT 0 — email verification status |
 | login_streak | INT | DEFAULT 0 — synced from Redis |
 | last_login_at | DATETIME | nullable — synced from Redis |
 | created_at | DATETIME | NOT NULL |
