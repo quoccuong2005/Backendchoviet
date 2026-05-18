@@ -73,8 +73,8 @@ jobs:
             echo "Build NestJS..."
             npm run build
 
-            echo "Restart PM2 process..."
-            pm2 restart be-eco --update-env
+            echo "Reload PM2 processes..."
+            pm2 startOrReload ecosystem.config.js --update-env
 
             echo "Deploy hoàn tất!"
             pm2 status
