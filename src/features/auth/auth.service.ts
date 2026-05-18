@@ -12,10 +12,16 @@ import { LoginDto } from './dto/login.dto';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import { User } from '../users/entities/user.entity';
 import { Admin } from '../admins/entities/admin.entity';
+import { Permission } from '../permissions/entities/permission.entity';
 
 export interface SessionResponse {
   sessionId: string;
   user: User;
+}
+
+export interface AdminSessionResponse {
+  sessionId: string;
+  user: Admin & { permissions: Permission[] };
 }
 
 @Injectable()
@@ -32,10 +38,12 @@ export class AuthService {
     return { sessionId, user };
   }
 
-  async registerAdmin(dto: RegisterAdminDto): Promise<SessionResponse> {
-    const admin = await this.adminsService.createAdmin(dto);
+  async registerAdmin(dto: RegisterAdminDto): Promise<AdminSessionResponse> {
+    const created = await this.adminsService.createAdmin(dto);
+    const admin =
+      (await this.adminsService.findByIdWithRole(created.id)) ?? created;
     const sessionId = await this.createSession(admin, 'admin');
-    return { sessionId, user: admin as unknown as User };
+    return { sessionId, user: this.attachPermissions(admin) };
   }
 
   async login(dto: LoginDto): Promise<SessionResponse> {
@@ -58,20 +66,31 @@ export class AuthService {
   }
 
   // Xóa session khỏi Redis — user-session vẫn giữ để các thiết bị khác còn dùng được
-  async loginAdmin(dto: AdminLoginDto): Promise<SessionResponse> {
-    const admin =
+  async loginAdmin(dto: AdminLoginDto): Promise<AdminSessionResponse> {
+    const found =
       (await this.adminsService.findByEmail(dto.identifier)) ??
       (await this.adminsService.findByUsername(dto.identifier));
 
-    if (!admin || !admin.password) {
+    if (!found || !found.password) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isMatch = await comparePassword(dto.password, admin.password);
+    const isMatch = await comparePassword(dto.password, found.password);
     if (!isMatch) throw new UnauthorizedException('Invalid credentials');
 
+    // Reload kèm role + permissions để FE có sẵn mảng permissions lưu vào Redux
+    const admin =
+      (await this.adminsService.findByIdWithRole(found.id)) ?? found;
+
     const sessionId = await this.createSession(admin, 'admin');
-    return { sessionId, user: admin as unknown as User };
+    return { sessionId, user: this.attachPermissions(admin) };
+  }
+
+  // Flatten role.permissions lên top-level `user.permissions` để FE check phân quyền
+  // mà không phải lội qua user.role.permissions ở mọi nơi.
+  attachPermissions(admin: Admin): Admin & { permissions: Permission[] } {
+    const permissions = admin.role?.permissions ?? [];
+    return Object.assign(admin, { permissions });
   }
 
   async logout(sessionId: string): Promise<void> {

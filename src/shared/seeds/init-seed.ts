@@ -10,54 +10,26 @@ export async function initSeed(dataSource: DataSource) {
 
   // 1. Create Permissions
   const permissions = await dataSource.getRepository(Permission).save([
-    // Auth
-    {
-      name: 'Register User',
-      api_path: '/auth/register',
-      method: 'POST',
-      module: 'Auth',
-      description: 'Register new user account',
-    },
-    {
-      name: 'Login User',
-      api_path: '/auth/login',
-      method: 'POST',
-      module: 'Auth',
-      description: 'Login user account',
-    },
-    {
-      name: 'Get Current User',
-      api_path: '/auth/me',
-      method: 'GET',
-      module: 'Auth',
-      description: 'Get current authenticated user',
-    },
-    {
-      name: 'Logout User',
-      api_path: '/auth/logout',
-      method: 'POST',
-      module: 'Auth',
-      description: 'Logout user account',
-    },
+    // Auth Admin (admin-prefixed endpoints only — user-facing /auth/* are public, not RBAC-controlled)
     {
       name: 'Register Admin',
       api_path: '/auth/admin/register',
       method: 'POST',
-      module: 'Auth',
+      module: 'Auth Admin',
       description: 'Register new admin account',
     },
     {
       name: 'Login Admin',
       api_path: '/auth/admin/login',
       method: 'POST',
-      module: 'Auth',
+      module: 'Auth Admin',
       description: 'Login admin account',
     },
     {
       name: 'Get Current Admin',
       api_path: '/auth/admin/me',
       method: 'GET',
-      module: 'Auth',
+      module: 'Auth Admin',
       description: 'Get current authenticated admin',
     },
     // Permissions
@@ -161,6 +133,145 @@ export async function initSeed(dataSource: DataSource) {
       module: 'Orders',
       description: 'Update order status by admin',
     },
+    // Product Lines (admin-only endpoints; public GET /products is open)
+    {
+      name: 'Create Product Line',
+      api_path: '/products/admin',
+      method: 'POST',
+      module: 'Product Lines',
+      description: 'Create new product line (admin)',
+    },
+    {
+      name: 'Update Product Line',
+      api_path: '/products/admin/:id',
+      method: 'PATCH',
+      module: 'Product Lines',
+      description: 'Update product line details (admin)',
+    },
+    {
+      name: 'Delete Product Line',
+      api_path: '/products/admin/:id',
+      method: 'DELETE',
+      module: 'Product Lines',
+      description: 'Delete product line (admin, soft delete)',
+    },
+    // Product Variants (SKU-level admin operations)
+    {
+      name: 'Create Product Variant',
+      api_path: '/admin/products/:productLineId/variants',
+      method: 'POST',
+      module: 'Products',
+      description: 'Create new product variant for a product line',
+    },
+    {
+      name: 'Get Product Variant',
+      api_path: '/admin/products/variants/:id',
+      method: 'GET',
+      module: 'Products',
+      description: 'Get product variant by ID',
+    },
+    {
+      name: 'Update Product Variant',
+      api_path: '/admin/products/variants/:id',
+      method: 'PATCH',
+      module: 'Products',
+      description: 'Update product variant',
+    },
+    {
+      name: 'Delete Product Variant',
+      api_path: '/admin/products/variants/:id',
+      method: 'DELETE',
+      module: 'Products',
+      description: 'Delete product variant (soft delete)',
+    },
+    // Categories (admin-only endpoints; public GET is open)
+    {
+      name: 'Create Category',
+      api_path: '/categories',
+      method: 'POST',
+      module: 'Categories',
+      description: 'Create new category (admin)',
+    },
+    {
+      name: 'Update Category',
+      api_path: '/categories/:id',
+      method: 'PATCH',
+      module: 'Categories',
+      description: 'Update category details (admin)',
+    },
+    {
+      name: 'Delete Category',
+      api_path: '/categories/:id',
+      method: 'DELETE',
+      module: 'Categories',
+      description: 'Delete category (admin, soft delete)',
+    },
+    // Product Images (admin-only)
+    {
+      name: 'Upload Product Image',
+      api_path: '/product-images',
+      method: 'POST',
+      module: 'Product Images',
+      description: 'Upload new product image (admin)',
+    },
+    {
+      name: 'Update Product Image',
+      api_path: '/product-images/:id',
+      method: 'PATCH',
+      module: 'Product Images',
+      description: 'Update product image metadata (admin)',
+    },
+    {
+      name: 'Delete Product Image',
+      api_path: '/product-images/:id',
+      method: 'DELETE',
+      module: 'Product Images',
+      description: 'Delete product image (admin)',
+    },
+    // Vouchers (Admin)
+    {
+      name: 'View Vouchers',
+      api_path: '/admin/vouchers',
+      method: 'GET',
+      module: 'Vouchers',
+      description: 'List all vouchers with filters and pagination',
+    },
+    {
+      name: 'View Voucher Detail',
+      api_path: '/admin/vouchers/:id',
+      method: 'GET',
+      module: 'Vouchers',
+      description: 'Get voucher detail by ID',
+    },
+    {
+      name: 'Create Voucher',
+      api_path: '/admin/vouchers',
+      method: 'POST',
+      module: 'Vouchers',
+      description: 'Create new voucher (admin)',
+    },
+    {
+      name: 'Update Voucher',
+      api_path: '/admin/vouchers/:id',
+      method: 'PATCH',
+      module: 'Vouchers',
+      description: 'Update voucher details (admin)',
+    },
+    {
+      name: 'Delete Voucher',
+      api_path: '/admin/vouchers/:id',
+      method: 'DELETE',
+      module: 'Vouchers',
+      description: 'Delete voucher (admin, soft delete)',
+    },
+    // Reviews (Admin)
+    {
+      name: 'Reply to Review',
+      api_path: '/admin/reviews/:id/reply',
+      method: 'POST',
+      module: 'Reviews',
+      description: 'Admin reply to a customer review',
+    },
     // Admins
     {
       name: 'View Admins',
@@ -200,7 +311,7 @@ export async function initSeed(dataSource: DataSource) {
   ]);
 
   console.log(
-    `✅ Created ${permissions.length} permissions (Auth, Permissions, Roles, Admins modules)`,
+    `✅ Created ${permissions.length} permissions (Auth Admin, Permissions, Roles, Orders, Product Lines, Products, Categories, Product Images, Vouchers, Reviews, Admins)`,
   );
 
   // 2. Create Roles

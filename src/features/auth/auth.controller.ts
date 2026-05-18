@@ -74,8 +74,10 @@ export class AuthController {
   })
   @UseGuards(AdminSessionAuthGuard)
   @Get('admin/me')
-  adminMe(@CurrentUser() admin: Record<string, unknown>) {
-    return admin;
+  adminMe(@CurrentUser() admin: Record<string, any>) {
+    // Flatten role.permissions ra top-level để FE đọc trực tiếp user.permissions
+    const permissions = admin?.role?.permissions ?? [];
+    return { ...admin, permissions };
   }
 
   // Decorator giải thích:
