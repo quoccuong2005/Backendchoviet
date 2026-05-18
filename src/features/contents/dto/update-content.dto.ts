@@ -38,7 +38,10 @@ export class UpdateContentDto {
   @IsString()
   cover_image_url?: string;
 
-  @ApiPropertyOptional({ enum: ContentStatus, example: ContentStatus.PUBLISHED })
+  @ApiPropertyOptional({
+    enum: ContentStatus,
+    example: ContentStatus.PUBLISHED,
+  })
   @IsOptional()
   @IsEnum(ContentStatus)
   status?: ContentStatus;

@@ -11,9 +11,7 @@ import { ContentsAdminController } from './contents.admin.controller';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([
-      { name: Content.name, schema: ContentSchema },
-    ]),
+    MongooseModule.forFeature([{ name: Content.name, schema: ContentSchema }]),
     AdminsModule,
   ],
   controllers: [ContentsController, ContentsAdminController],

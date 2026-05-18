@@ -24,7 +24,9 @@ export class PermissionGuard implements CanActivate {
     );
 
     if (!user) {
-      this.logger.warn(`[GUARD-DENY] no user on request for ${rawMethod} ${rawUrl}`);
+      this.logger.warn(
+        `[GUARD-DENY] no user on request for ${rawMethod} ${rawUrl}`,
+      );
       throw new ForbiddenException('FORBIDDEN_NO_USER');
     }
 
@@ -64,11 +66,15 @@ export class PermissionGuard implements CanActivate {
       `[GUARD-MATCH] target=${targetMethod} ${targetPath} | role has ${permissions.length} permissions`,
     );
 
-    const sameMethodPerms = permissions.filter((p) => p.method === targetMethod);
+    const sameMethodPerms = permissions.filter(
+      (p) => p.method === targetMethod,
+    );
     this.logger.debug(
-      `[GUARD-MATCH] candidates with method=${targetMethod}: ${sameMethodPerms
-        .map((p) => `"${p.api_path}" -> "${this.normalizePath(p.api_path)}"`)
-        .join(' | ') || '(none)'}`,
+      `[GUARD-MATCH] candidates with method=${targetMethod}: ${
+        sameMethodPerms
+          .map((p) => `"${p.api_path}" -> "${this.normalizePath(p.api_path)}"`)
+          .join(' | ') || '(none)'
+      }`,
     );
 
     const hasPermission = permissions.some(

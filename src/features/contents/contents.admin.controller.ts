@@ -63,10 +63,7 @@ export class ContentsAdminController {
   @ApiOperation({ summary: '[Admin] Update content' })
   @ResponseMessage('Content updated successfully')
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateContentDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateContentDto) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Invalid content id');
     }

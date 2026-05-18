@@ -111,7 +111,9 @@ export class ContentsRepository implements ContentsRepositoryInterface {
     const filter: Record<string, unknown> = {
       is_deleted: { $ne: 1 },
       status: ContentStatus.PUBLISHED,
-      $and: [{ $or: [{ published_at: null }, { published_at: { $lte: now } }] }],
+      $and: [
+        { $or: [{ published_at: null }, { published_at: { $lte: now } }] },
+      ],
     };
 
     if (filters.keyword) {

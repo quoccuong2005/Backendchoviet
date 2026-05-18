@@ -71,7 +71,10 @@ export class ContentsService {
       patch.slug = slug;
     }
 
-    if (dto.status === ContentStatus.PUBLISHED && dto.published_at === undefined) {
+    if (
+      dto.status === ContentStatus.PUBLISHED &&
+      dto.published_at === undefined
+    ) {
       patch.published_at = content.published_at ?? new Date();
     }
 
