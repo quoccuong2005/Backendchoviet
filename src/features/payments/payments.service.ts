@@ -1,7 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { Queue } from 'bullmq';
 import { VnpayService } from './vnpay.service';
 import { OrdersService } from '@/features/orders/orders.service';
 import { ORDER_STATUS } from '@/shared/constants/app.constant';
+import {
+  EMAIL_ORDER_QUEUE,
+  PAYMENT_SUCCESS_JOB,
+} from '@/shared/constants/order.constants';
 
 export interface VnpayReturnResult {
   valid: boolean;
@@ -20,6 +25,7 @@ export class PaymentsService {
   constructor(
     private readonly vnpayService: VnpayService,
     private readonly ordersService: OrdersService,
+    @Inject(EMAIL_ORDER_QUEUE) private readonly emailOrderQueue: Queue,
   ) {}
 
   async handleReturn(
@@ -93,6 +99,32 @@ export class PaymentsService {
 
       if (success) {
         await this.ordersService.markPaid(orderId, new Date());
+
+        // 5. Enqueue email thông báo thanh toán thành công
+        if (order.user?.email) {
+          const formattedPayDate = payDate.length === 14
+            ? `${payDate.slice(6, 8)}/${payDate.slice(4, 6)}/${payDate.slice(0, 4)} ${payDate.slice(8, 10)}:${payDate.slice(10, 12)}:${payDate.slice(12, 14)}`
+            : payDate;
+
+          await this.emailOrderQueue.add(
+            PAYMENT_SUCCESS_JOB,
+            {
+              email: order.user.email,
+              orderId: order.id,
+              recipientName: order.recipient_name,
+              amount,
+              transactionNo,
+              bankCode,
+              payDate: formattedPayDate,
+            },
+            {
+              attempts: 3,
+              backoff: { type: 'exponential', delay: 1000 },
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
+          );
+        }
       } else {
         await this.ordersService.markCancelledBySystem(
           orderId,
