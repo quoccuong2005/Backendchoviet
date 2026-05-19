@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { Queue } from 'bullmq';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
 import {
   ORDER_STATUS,
@@ -21,6 +22,10 @@ import { VouchersService } from '@/features/vouchers/vouchers.service';
 import { VnpayService } from '@/features/payments/vnpay.service';
 import { Product } from '@/features/products/entities/product.entity';
 import { UserVoucher } from '@/features/vouchers/entities/user-voucher.entity';
+import {
+  EMAIL_ORDER_QUEUE,
+  ORDER_CONFIRMATION_JOB,
+} from '@/shared/constants/order.constants';
 import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import type { OrdersRepositoryInterface } from './interfaces/orders.repository.interface';
@@ -40,6 +45,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     private readonly vouchersService: VouchersService,
     private readonly vnpayService: VnpayService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    @Inject(EMAIL_ORDER_QUEUE) private readonly emailOrderQueue: Queue,
   ) {
     super(orders_repository);
   }
@@ -168,7 +174,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
       return savedOrder;
     });
 
-    // 4. Load lại order kèm items để trả về
+    // 4. Load lại order kèm items + user để gửi email
     const fullOrder = await this.orders_repository.findOneByIdWithItems(
       order.id,
     );
@@ -181,6 +187,48 @@ export class OrdersService extends BaseServiceAbstract<Order> {
         amount: order.total_amount,
         ipAddr,
       });
+    }
+
+    // 6. Enqueue email xác nhận đặt hàng (COD hoặc VNPay đều gửi)
+    if (fullOrder?.user?.email) {
+      const addressStr = [
+        fullOrder.street,
+        fullOrder.ward,
+        fullOrder.district,
+        fullOrder.province,
+      ]
+        .filter(Boolean)
+        .join(', ');
+
+      await this.emailOrderQueue.add(
+        ORDER_CONFIRMATION_JOB,
+        {
+          email: fullOrder.user.email,
+          orderId: fullOrder.id,
+          recipientName: fullOrder.recipient_name,
+          items: (fullOrder.items ?? []).map((item) => ({
+            product_name: item.product_name,
+            sku: item.sku,
+            unit_price: Number(item.unit_price),
+            quantity: item.quantity,
+            subtotal: Number(item.subtotal),
+          })),
+          subtotal: Number(fullOrder.subtotal),
+          discountAmount: Number(fullOrder.discount_amount),
+          totalAmount: Number(fullOrder.total_amount),
+          paymentMethod: fullOrder.payment_method,
+          address: addressStr,
+          createdAt: new Date(fullOrder.created_at).toLocaleString('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+          }),
+        },
+        {
+          attempts: 3,
+          backoff: { type: 'exponential', delay: 1000 },
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      );
     }
 
     return { order: fullOrder as Order, paymentUrl };
