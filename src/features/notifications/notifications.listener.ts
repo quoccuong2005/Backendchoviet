@@ -1,13 +1,24 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { EVENTS, NOTIFICATION_TYPE } from '@/shared/constants';
+import { ORDER_STATUS } from '@/shared/constants/app.constant';
 import { NotificationsService } from './notifications.service';
 import { NotificationsGateway } from './notifications.gateway';
 import type {
   OrderPlacedEvent,
+  OrderStatusChangedEvent,
   ProductCreatedEvent,
   VoucherCreatedEvent,
 } from './interfaces/events.interface';
+
+// Mapping ORDER_STATUS → (emoji + tiêu đề noti) cho luồng status change
+const ORDER_STATUS_NOTI_LABEL: Record<string, { title: string; verb: string }> = {
+  [ORDER_STATUS.CONFIRMED]: { title: 'Đơn hàng đã xác nhận', verb: 'đã được xác nhận' },
+  [ORDER_STATUS.SHIPPING]: { title: 'Đơn hàng đang giao', verb: 'đang được giao tới bạn' },
+  [ORDER_STATUS.DELIVERED]: { title: 'Đơn hàng đã giao', verb: 'đã giao thành công — vui lòng xác nhận đã nhận' },
+  [ORDER_STATUS.COMPLETED]: { title: 'Đơn hàng hoàn tất', verb: 'đã hoàn tất. Cảm ơn bạn đã mua sắm!' },
+  [ORDER_STATUS.CANCELLED]: { title: 'Đơn hàng đã hủy', verb: 'đã bị hủy' },
+};
 
 /**
  * Bridge giữa domain service (Order/Voucher/Product) và notification system.
@@ -58,6 +69,72 @@ export class NotificationsListener {
       this.gateway.pushBroadcast(noti);
     } catch (err) {
       this.logger.error('Failed to handle voucher.created', err);
+    }
+  }
+
+  @OnEvent(EVENTS.ORDER_CONFIRMED)
+  async handleOrderConfirmed(payload: OrderStatusChangedEvent): Promise<void> {
+    await this.notifyOrderStatusChange(payload);
+  }
+
+  @OnEvent(EVENTS.ORDER_SHIPPED)
+  async handleOrderShipped(payload: OrderStatusChangedEvent): Promise<void> {
+    await this.notifyOrderStatusChange(payload);
+  }
+
+  @OnEvent(EVENTS.ORDER_DELIVERED)
+  async handleOrderDelivered(payload: OrderStatusChangedEvent): Promise<void> {
+    await this.notifyOrderStatusChange(payload);
+  }
+
+  @OnEvent(EVENTS.ORDER_COMPLETED)
+  async handleOrderCompleted(payload: OrderStatusChangedEvent): Promise<void> {
+    await this.notifyOrderStatusChange(payload);
+  }
+
+  @OnEvent(EVENTS.ORDER_CANCELLED)
+  async handleOrderCancelled(payload: OrderStatusChangedEvent): Promise<void> {
+    await this.notifyOrderStatusChange(payload);
+  }
+
+  /**
+   * Helper chung cho 5 status change event — tạo noti ORDER_STATUS_CHANGED.
+   * Title + message thay đổi theo status, type duy nhất → FE chỉ cần 1 icon.
+   */
+  private async notifyOrderStatusChange(
+    payload: OrderStatusChangedEvent,
+  ): Promise<void> {
+    try {
+      this.logger.log(
+        `📨 Order status changed: order=${payload.orderId} user=${payload.userId} → ${payload.status}`,
+      );
+      const label = ORDER_STATUS_NOTI_LABEL[payload.status];
+      if (!label) {
+        this.logger.warn(`No noti label for status: ${payload.status}`);
+        return;
+      }
+      const reasonSuffix = payload.cancelReason
+        ? ` (Lý do: ${payload.cancelReason})`
+        : '';
+      const noti = await this.notiService.createForUser({
+        type: NOTIFICATION_TYPE.ORDER_STATUS_CHANGED,
+        target_user_id: payload.userId,
+        title: label.title,
+        message: `Đơn hàng #${payload.orderId} ${label.verb}${reasonSuffix}`,
+        data: {
+          orderId: payload.orderId,
+          status: payload.status,
+        },
+      });
+      this.gateway.pushToUser(payload.userId, noti);
+      this.logger.log(
+        `✅ Pushed noti #${noti.id} to user ${payload.userId} (online tabs: ${this.gateway.totalConnections()})`,
+      );
+    } catch (err) {
+      this.logger.error(
+        `Failed to handle order status change to ${payload.status}`,
+        err,
+      );
     }
   }
 

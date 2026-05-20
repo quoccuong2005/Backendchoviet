@@ -21,6 +21,15 @@ export class OrdersRepository
   async findByUser(userId: number): Promise<Order[]> {
     return this.orders_repo.find({
       where: { user_id: userId, is_deleted: 0 },
+      // Load relations để FE list hiển thị được ảnh + thông tin item.
+      // images là gallery của ProductLine — ảnh thực sự nằm ở đây
+      // (product.image_url thường rỗng cho variant SKU).
+      relations: [
+        'items',
+        'items.product',
+        'items.product.product_line',
+        'items.product.product_line.images',
+      ],
       order: { created_at: 'DESC' },
     });
   }
@@ -32,6 +41,7 @@ export class OrdersRepository
         'items',
         'items.product',
         'items.product.product_line',
+        'items.product.product_line.images', // ← thêm: gallery ảnh thật
         'user',
       ],
     });

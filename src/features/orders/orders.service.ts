@@ -33,6 +33,17 @@ import { OrderItem } from './entities/order-item.entity';
 import type { OrdersRepositoryInterface } from './interfaces/orders.repository.interface';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { CancelOrderDto } from './dto/cancel-order.dto';
+
+// Map ORDER_STATUS → tên event tương ứng. Status không có trong map (vd
+// pending_payment, paid, returned, ...) sẽ không emit noti — chỉ 5 status
+// mà buyer cần biết: confirmed, shipping, delivered, completed, cancelled.
+const ORDER_STATUS_TO_EVENT: Partial<Record<OrderStatus, string>> = {
+  [ORDER_STATUS.CONFIRMED]: EVENTS.ORDER_CONFIRMED,
+  [ORDER_STATUS.SHIPPING]: EVENTS.ORDER_SHIPPED,
+  [ORDER_STATUS.DELIVERED]: EVENTS.ORDER_DELIVERED,
+  [ORDER_STATUS.COMPLETED]: EVENTS.ORDER_COMPLETED,
+  [ORDER_STATUS.CANCELLED]: EVENTS.ORDER_CANCELLED,
+};
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { FilterOrderDto } from './dto/filter-order.dto';
 import { assertTransition } from './utils/order-state-machine';
@@ -353,15 +364,30 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     const order = await this.orders_repository.findOneById(id);
     if (!order) throw new NotFoundException(`Order #${id} not found`);
 
-    assertTransition(order.status, dto.status as OrderStatus);
+    const newStatus = dto.status as OrderStatus;
+    assertTransition(order.status, newStatus);
 
-    const update: Partial<Order> = { status: dto.status as OrderStatus };
+    const update: Partial<Order> = { status: newStatus };
 
     if (dto.cancel_reason) update.cancel_reason = dto.cancel_reason;
-    if (dto.status === ORDER_STATUS.DELIVERED) update.delivered_at = new Date();
-    if (dto.status === ORDER_STATUS.COMPLETED) update.completed_at = new Date();
+    if (newStatus === ORDER_STATUS.DELIVERED) update.delivered_at = new Date();
+    if (newStatus === ORDER_STATUS.COMPLETED) update.completed_at = new Date();
 
-    return this.orders_repository.update(id, update);
+    const updated = await this.orders_repository.update(id, update);
+
+    // Emit event tương ứng với status mới. Listener (NotificationsListener)
+    // sẽ tạo noti ORDER_STATUS_CHANGED và push SSE tới buyer.
+    const eventName = ORDER_STATUS_TO_EVENT[newStatus];
+    if (eventName) {
+      this.eventEmitter.emit(eventName, {
+        orderId: id,
+        userId: order.user_id,
+        status: newStatus,
+        cancelReason: dto.cancel_reason,
+      });
+    }
+
+    return updated;
   }
 
   async getListWithFilters(filters: FilterOrderDto) {

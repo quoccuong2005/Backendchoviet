@@ -22,7 +22,8 @@ export class Notification {
 
   @Column({
     type: 'enum',
-    enum: ['ORDER_PLACED', 'VOUCHER_NEW', 'PRODUCT_NEW'],
+    // Order khớp với migration SQL — value mới append ở cuối (instant ALTER)
+    enum: ['ORDER_PLACED', 'VOUCHER_NEW', 'PRODUCT_NEW', 'ORDER_STATUS_CHANGED'],
   })
   type: NotificationType;
 

@@ -4,6 +4,7 @@ export const EVENTS = {
   ORDER_CONFIRMED: 'order.confirmed',
   ORDER_SHIPPED: 'order.shipped',
   ORDER_DELIVERED: 'order.delivered',
+  ORDER_COMPLETED: 'order.completed',
   ORDER_CANCELLED: 'order.cancelled',
 
   // Payment

@@ -82,19 +82,20 @@ export class NotificationsRepository {
 
   /**
    * Đếm số noti chưa đọc (id > last_seen_id) của user.
+   * Dùng raw query thay query builder vì TypeORM bind BIGINT parameter
+   * không ổn định với so sánh `n.id > :lastSeen` → có lúc return wrong count.
    */
   async countUnread(userId: number): Promise<number> {
     const state = await this.ensureState(userId);
     const lastSeenId = Number(state.last_seen_id);
 
-    return await this.notiRepo
-      .createQueryBuilder('n')
-      .where('n.id > :lastSeen', { lastSeen: lastSeenId })
-      .andWhere(
-        "(n.audience = 'BROADCAST') OR (n.audience = 'USER' AND n.target_user_id = :uid)",
-        { uid: userId },
-      )
-      .getCount();
+    const rows = await this.dataSource.query(
+      `SELECT COUNT(*) AS cnt FROM \`notifications\` n
+       WHERE n.id > ?
+         AND (n.audience = 'BROADCAST' OR (n.audience = 'USER' AND n.target_user_id = ?))`,
+      [lastSeenId, userId],
+    );
+    return Number(rows?.[0]?.cnt ?? 0);
   }
 
   /**

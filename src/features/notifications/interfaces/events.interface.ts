@@ -9,6 +9,17 @@ export interface OrderPlacedEvent {
   total: number;
 }
 
+/**
+ * Payload chung cho 5 status change event:
+ * order.confirmed, order.shipped, order.delivered, order.completed, order.cancelled
+ */
+export interface OrderStatusChangedEvent {
+  orderId: number;
+  userId: number;
+  status: string; // ORDER_STATUS value (vd 'confirmed', 'shipping', ...)
+  cancelReason?: string;
+}
+
 export interface VoucherCreatedEvent {
   voucherId: number;
   voucherCode: string;
