@@ -1,22 +1,520 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Email Verification</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <title>EcoShop — Mã xác thực №<%= Math.floor(1000 + Math.random()*9000) %></title>
+    <!--[if mso]>
+    <style type="text/css">
+      .serif { font-family: Georgia, 'Times New Roman', serif !important; }
+      .mono  { font-family: 'Courier New', Courier, monospace !important; }
+      .sans  { font-family: Arial, sans-serif !important; }
+    </style>
+    <![endif]-->
+    <style>
+      @media only screen and (max-width: 600px) {
+        .container { width: 100% !important; }
+        .pad { padding-left: 22px !important; padding-right: 22px !important; }
+        .display-num { font-size: 56px !important; }
+        .otp-cell { font-size: 38px !important; padding: 0 6px !important; }
+        .index-num { font-size: 44px !important; }
+        .stub-row td { font-size: 10px !important; letter-spacing: 1.5px !important; }
+      }
+      @media (prefers-color-scheme: dark) {
+        .paper-bg { background-color: #14110D !important; }
+        .paper { background-color: #1C1813 !important; }
+        .ink { color: #FBF7F0 !important; }
+        .body-text { color: #C7BAA8 !important; }
+        .mute { color: #8B7E70 !important; }
+        .hairline { border-color: #2A241C !important; }
+        .accent { color: #F4A261 !important; }
+        .stub-bar { background-color: #1C1813 !important; color: #8B7E70 !important; }
+        .otp-underline { background-color: #F4A261 !important; }
+      }
+    </style>
   </head>
-  <body style="font-family: Arial, sans-serif; color: #111827;">
-    <div style="max-width: 560px; margin: 0 auto; padding: 24px;">
-      <h2 style="margin: 0 0 12px 0;">Verify your email</h2>
-      <p style="margin: 0 0 16px 0;">Your verification code is:</p>
-      <div
-        style="font-size: 28px; font-weight: bold; letter-spacing: 6px; margin: 12px 0;"
-      >
-        <%= otp %>
-      </div>
-      <p style="margin: 16px 0 0 0;">
-        This code expires in <%= expiresInMinutes %> minutes.
-      </p>
+  <body
+    class="paper-bg"
+    style="margin:0; padding:0; background-color:#EDE5D6; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;"
+  >
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">
+      Mã xác thực EcoShop của Quý khách là <%= otp %>. Hiệu lực <%= expiresInMinutes %> phút. Không chia sẻ cho bất kỳ ai.
     </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="paper-bg" style="background-color:#EDE5D6;">
+      <tr>
+        <td align="center" style="padding:40px 16px;">
+
+          <!-- ─── STUB / SERIAL BAR ─────────────────────────────── -->
+          <table
+            role="presentation"
+            class="container"
+            width="560"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width:560px; max-width:560px;"
+          >
+            <tr class="stub-row">
+              <td
+                class="stub-bar"
+                style="
+                  background-color:#1A1410;
+                  color:#8B7E70;
+                  padding:11px 22px;
+                  font-family:'IBM Plex Mono','Courier New',Courier,monospace;
+                  font-size:11px;
+                  letter-spacing:2.5px;
+                  text-transform:uppercase;
+                  border-radius:2px 2px 0 0;
+                "
+              >
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="left" style="color:#F4A261; font-weight:700;">
+                      ◆ ECOSHOP
+                    </td>
+                    <td align="right" style="color:#8B7E70;">
+                      № <%= String(Date.now()).slice(-6) %> &middot; SECURE
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <!-- ─── PAPER BODY ────────────────────────────────────── -->
+          <table
+            role="presentation"
+            class="container"
+            width="560"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="width:560px; max-width:560px;"
+          >
+            <tr>
+              <td
+                class="paper pad"
+                style="
+                  background-color:#FBF7F0;
+                  padding:48px 44px 16px 44px;
+                  border-radius:0 0 2px 2px;
+                "
+              >
+
+                <!-- HEADER: index № 01 + editorial title (asymmetric, table-based) -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="top" width="110" style="width:110px;">
+                      <div
+                        class="index-num accent"
+                        style="
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:64px;
+                          line-height:1;
+                          font-weight:400;
+                          color:#D94F00;
+                          letter-spacing:-2px;
+                          font-style:italic;
+                        "
+                      >
+                        01
+                      </div>
+                      <div
+                        class="mute"
+                        style="
+                          margin-top:6px;
+                          font-family:'IBM Plex Mono','Courier New',monospace;
+                          font-size:10px;
+                          letter-spacing:2px;
+                          color:#8B7E70;
+                          text-transform:uppercase;
+                        "
+                      >
+                        / VERIFY
+                      </div>
+                    </td>
+                    <td valign="top" style="padding-top:6px; padding-left:8px;">
+                      <h1
+                        class="ink"
+                        style="
+                          margin:0;
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:34px;
+                          line-height:1.1;
+                          font-weight:400;
+                          color:#1A1410;
+                          letter-spacing:-0.8px;
+                        "
+                      >
+                        Xác thực<br/>
+                        <em style="font-style:italic; color:#D94F00;">tài khoản</em> của Quý khách.
+                      </h1>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Hairline -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:32px;">
+                  <tr>
+                    <td class="hairline" style="border-top:1px solid #E8DECF; font-size:0; line-height:0;">&nbsp;</td>
+                  </tr>
+                </table>
+
+                <!-- Lede paragraph -->
+                <p
+                  class="body-text"
+                  style="
+                    margin:24px 0 0 0;
+                    font-family:Georgia,'Times New Roman',serif;
+                    font-size:16px;
+                    line-height:1.7;
+                    color:#3D342B;
+                  "
+                >
+                  Kính gửi Quý khách,
+                </p>
+                <p
+                  class="body-text"
+                  style="
+                    margin:12px 0 0 0;
+                    font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;
+                    font-size:14.5px;
+                    line-height:1.7;
+                    color:#3D342B;
+                  "
+                >
+                  Hệ thống vừa ghi nhận một yêu cầu xác thực gắn với tài khoản EcoShop của Quý khách. Mã dưới đây được cấp riêng cho phiên hiện tại — vui lòng nhập vào trình duyệt để hoàn tất.
+                </p>
+
+                <!-- ─── PERFORATION ─── -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:36px 0 28px 0;">
+                  <tr>
+                    <td class="hairline" style="border-top:2px dashed #D7CAB3; font-size:0; line-height:0;">&nbsp;</td>
+                  </tr>
+                </table>
+
+                <!-- ─── OTP RECEIPT BLOCK ─── -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td>
+                      <div
+                        class="mute"
+                        style="
+                          font-family:'IBM Plex Mono','Courier New',monospace;
+                          font-size:10px;
+                          letter-spacing:3px;
+                          color:#8B7E70;
+                          text-transform:uppercase;
+                        "
+                      >
+                        — Mã xác thực · One-time code
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Huge OTP digits as a single-row receipt number -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0 8px 0;">
+                  <tr>
+                    <% const digits = String(otp).split(''); %>
+                    <% digits.forEach(function(d, i) { %>
+                      <td
+                        class="otp-cell ink"
+                        align="center"
+                        style="
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:64px;
+                          line-height:1;
+                          font-weight:400;
+                          color:#1A1410;
+                          padding:0 10px 0 0;
+                          font-variant-numeric:tabular-nums;
+                          letter-spacing:-1px;
+                        "
+                      >
+                        <%= d %>
+                      </td>
+                      <% if (i === Math.floor(digits.length / 2) - 1) { %>
+                        <td
+                          align="center"
+                          style="
+                            font-family:Georgia,serif;
+                            font-size:48px;
+                            line-height:1;
+                            color:#D94F00;
+                            padding:0 8px 0 2px;
+                            font-style:italic;
+                          "
+                        >
+                          ·
+                        </td>
+                      <% } %>
+                    <% }); %>
+                  </tr>
+                </table>
+
+                <!-- Orange underline accent -->
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px 0;">
+                  <tr>
+                    <td
+                      class="otp-underline"
+                      style="
+                        width:72px;
+                        height:3px;
+                        background-color:#D94F00;
+                        font-size:0;
+                        line-height:0;
+                      "
+                    >&nbsp;</td>
+                  </tr>
+                </table>
+
+                <!-- Receipt-style metadata rows -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+                  <tr>
+                    <td
+                      class="mute"
+                      width="140"
+                      style="
+                        width:140px;
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:11px;
+                        letter-spacing:2px;
+                        color:#8B7E70;
+                        text-transform:uppercase;
+                        border-bottom:1px dotted #D7CAB3;
+                      "
+                    >
+                      Hiệu lực
+                    </td>
+                    <td
+                      class="ink"
+                      style="
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:13px;
+                        color:#1A1410;
+                        font-weight:700;
+                        border-bottom:1px dotted #D7CAB3;
+                      "
+                    >
+                      <%= expiresInMinutes %> phút kể từ khi gửi
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="mute"
+                      style="
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:11px;
+                        letter-spacing:2px;
+                        color:#8B7E70;
+                        text-transform:uppercase;
+                        border-bottom:1px dotted #D7CAB3;
+                      "
+                    >
+                      Loại
+                    </td>
+                    <td
+                      class="ink"
+                      style="
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:13px;
+                        color:#1A1410;
+                        font-weight:700;
+                        border-bottom:1px dotted #D7CAB3;
+                      "
+                    >
+                      Single-use · <%= String(otp).length %> chữ số
+                    </td>
+                  </tr>
+                  <tr>
+                    <td
+                      class="mute"
+                      style="
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:11px;
+                        letter-spacing:2px;
+                        color:#8B7E70;
+                        text-transform:uppercase;
+                      "
+                    >
+                      Cấp lúc
+                    </td>
+                    <td
+                      class="ink"
+                      style="
+                        padding:8px 0;
+                        font-family:'IBM Plex Mono','Courier New',monospace;
+                        font-size:13px;
+                        color:#1A1410;
+                        font-weight:700;
+                      "
+                    >
+                      <%= new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }) %> ICT
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- ─── PERFORATION ─── -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 28px 0;">
+                  <tr>
+                    <td class="hairline" style="border-top:2px dashed #D7CAB3; font-size:0; line-height:0;">&nbsp;</td>
+                  </tr>
+                </table>
+
+                <!-- Security marginalia, editorial style -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td valign="top" width="36" style="width:36px;">
+                      <div
+                        class="accent"
+                        style="
+                          font-family:Georgia,serif;
+                          font-size:28px;
+                          line-height:1;
+                          color:#D94F00;
+                          font-style:italic;
+                          font-weight:400;
+                        "
+                      >
+                        ‡
+                      </div>
+                    </td>
+                    <td valign="top">
+                      <p
+                        class="body-text"
+                        style="
+                          margin:0;
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:14px;
+                          line-height:1.65;
+                          color:#3D342B;
+                          font-style:italic;
+                        "
+                      >
+                        EcoShop sẽ không bao giờ chủ động liên hệ và yêu cầu Quý khách đọc mã xác thực. Nếu Quý khách không thực hiện thao tác này, vui lòng bỏ qua thư và cân nhắc đổi mật khẩu để đảm bảo an toàn.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Sign-off -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:36px;">
+                  <tr>
+                    <td>
+                      <div
+                        class="body-text"
+                        style="
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:15px;
+                          line-height:1.6;
+                          color:#3D342B;
+                        "
+                      >
+                        Trân trọng,
+                      </div>
+                      <div
+                        class="ink"
+                        style="
+                          margin-top:4px;
+                          font-family:Georgia,'Times New Roman',serif;
+                          font-size:18px;
+                          font-style:italic;
+                          color:#1A1410;
+                        "
+                      >
+                        — Đội ngũ EcoShop
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+              </td>
+            </tr>
+
+            <!-- ─── COLOPHON FOOTER ─── -->
+            <tr>
+              <td
+                class="paper"
+                style="
+                  background-color:#FBF7F0;
+                  padding:24px 44px 32px 44px;
+                  border-top:1px solid #E8DECF;
+                  border-radius:0 0 2px 2px;
+                "
+              >
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="left" valign="top">
+                      <div
+                        class="mute"
+                        style="
+                          font-family:'IBM Plex Mono','Courier New',monospace;
+                          font-size:10px;
+                          letter-spacing:2px;
+                          color:#8B7E70;
+                          text-transform:uppercase;
+                        "
+                      >
+                        Colophon
+                      </div>
+                      <div
+                        class="body-text"
+                        style="
+                          margin-top:6px;
+                          font-family:Georgia,serif;
+                          font-size:12px;
+                          line-height:1.55;
+                          color:#3D342B;
+                          font-style:italic;
+                        "
+                      >
+                        Thư tự động.<br/>Không cần phản hồi.
+                      </div>
+                    </td>
+                    <td align="right" valign="top">
+                      <div
+                        class="mute"
+                        style="
+                          font-family:'IBM Plex Mono','Courier New',monospace;
+                          font-size:10px;
+                          letter-spacing:2px;
+                          color:#8B7E70;
+                          text-transform:uppercase;
+                        "
+                      >
+                        © <%= new Date().getFullYear() %>
+                      </div>
+                      <div
+                        class="ink"
+                        style="
+                          margin-top:6px;
+                          font-family:Georgia,serif;
+                          font-size:13px;
+                          color:#1A1410;
+                          letter-spacing:0.3px;
+                        "
+                      >
+                        EcoShop, Hà Nội
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

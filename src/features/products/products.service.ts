@@ -4,7 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
+import { EVENTS } from '@/shared/constants/events.constant';
 import { Product } from './entities/product.entity';
 import type { ProductsRepositoryInterface } from './interfaces/products.repository.interface';
 import type { ProductLinesRepositoryInterface } from './interfaces/product-lines.repository.interface';
@@ -29,6 +31,8 @@ export class ProductsService extends BaseServiceAbstract<Product> {
     // Inject product-lines repository để validate product_line_id tồn tại
     @Inject('ProductLinesRepositoryInterface')
     private readonly product_lines_repository: ProductLinesRepositoryInterface,
+
+    private readonly eventEmitter: EventEmitter2,
   ) {
     super(products_repository);
   }
@@ -59,11 +63,19 @@ export class ProductsService extends BaseServiceAbstract<Product> {
     }
 
     // Ghép product_line_id từ URL và SKU tự tạo vào data trước khi lưu
-    return this.products_repository.create({
+    const product = await this.products_repository.create({
       ...dto,
       sku,
       product_line_id: productLineId,
     });
+
+    // Emit broadcast event — listener xử lý noti + push SSE
+    this.eventEmitter.emit(EVENTS.PRODUCT_CREATED, {
+      productId: product.id,
+      name: product.name,
+    });
+
+    return product;
   }
 
   /**

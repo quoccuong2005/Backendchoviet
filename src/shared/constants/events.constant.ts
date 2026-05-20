@@ -21,6 +21,10 @@ export const EVENTS = {
 
   // Review
   REVIEW_SUBMITTED: 'review.submitted',
+
+  // Voucher / Product (notification feature)
+  VOUCHER_CREATED: 'voucher.created',
+  PRODUCT_CREATED: 'product.created',
 } as const;
 
 export type AppEvent = (typeof EVENTS)[keyof typeof EVENTS];

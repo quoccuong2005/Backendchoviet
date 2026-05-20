@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
 import {
@@ -15,6 +16,7 @@ import {
   USER_VOUCHER_STATUS,
 } from '@/shared/constants/app.constant';
 import { ERROR_CODES } from '@/shared/constants/error-codes.constant';
+import { EVENTS } from '@/shared/constants/events.constant';
 import { AddressesService } from '@/features/addresses/addresses.service';
 import { ProductsService } from '@/features/products/products.service';
 import { VouchersService } from '@/features/vouchers/vouchers.service';
@@ -40,6 +42,7 @@ export class OrdersService extends BaseServiceAbstract<Order> {
     private readonly vouchersService: VouchersService,
     private readonly vnpayService: VnpayService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     super(orders_repository);
   }
@@ -166,6 +169,14 @@ export class OrdersService extends BaseServiceAbstract<Order> {
       }
 
       return savedOrder;
+    });
+
+    // Emit event sau khi transaction commit thành công. Listener (NotificationsListener)
+    // xử lý INSERT noti + push SSE — async, không ảnh hưởng order flow nếu fail.
+    this.eventEmitter.emit(EVENTS.ORDER_PLACED, {
+      orderId: order.id,
+      userId,
+      total: Number(order.total_amount),
     });
 
     // 4. Load lại order kèm items để trả về

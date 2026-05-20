@@ -29,6 +29,7 @@ import { PaymentsModule } from './features/payments/payments.module';
 import { VouchersModule } from './features/vouchers/vouchers.module';
 import { ReviewsModule } from './features/reviews/reviews.module';
 import { ContentsModule } from './features/contents/contents.module';
+import { NotificationsModule } from './features/notifications/notifications.module';
 
 import { SeederModule } from './shared/seeds/seeder.module';
 
@@ -85,6 +86,7 @@ import { AppService } from './app.service';
     VouchersModule,
     ReviewsModule,
     ContentsModule,
+    NotificationsModule,
     SeederModule,
     CloudinaryModule,
     // Feature modules — add here as you scaffold with /be-crud

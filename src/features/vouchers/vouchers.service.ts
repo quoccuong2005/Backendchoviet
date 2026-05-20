@@ -1,5 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from 'typeorm';
 import { BaseServiceAbstract } from '@/shared/base/base.abstract.service';
 import {
@@ -7,6 +8,7 @@ import {
   VOUCHER_SCOPE,
   VOUCHER_TYPE,
 } from '@/shared/constants/app.constant';
+import { EVENTS } from '@/shared/constants/events.constant';
 import { REDIS_KEYS, REDIS_TTL } from '@/shared/constants/redis-keys.constant';
 import { CacheService } from '@/core/cache/cache.service';
 import { Voucher } from './entities/voucher.entity';
@@ -26,6 +28,7 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
     private readonly userVouchersRepository: UserVouchersRepositoryInterface,
     private readonly cacheService: CacheService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     super(vouchersRepository);
   }
@@ -357,13 +360,22 @@ export class VouchersService extends BaseServiceAbstract<Voucher> {
    * Create voucher (admin).
    */
   async adminCreateVoucher(dto: CreateVoucherDto): Promise<Voucher> {
-    return this.vouchersRepository.create({
+    const voucher = await this.vouchersRepository.create({
       ...dto,
       start_date: new Date(dto.start_date),
       end_date: new Date(dto.end_date),
       collected_count: 0,
       is_active: 1,
     });
+
+    // Emit broadcast event — listener xử lý noti + push SSE
+    this.eventEmitter.emit(EVENTS.VOUCHER_CREATED, {
+      voucherId: voucher.id,
+      voucherCode: voucher.code,
+      discountValue: Number(voucher.discount_value),
+    });
+
+    return voucher;
   }
 
   /**
