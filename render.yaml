@@ -69,59 +69,73 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - fromService:
+      - key: DB_HOST
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: DB_HOST
-      - fromService:
+      - key: DB_PORT
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: DB_PORT
-      - fromService:
+      - key: DB_USERNAME
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: DB_USERNAME
-      - fromService:
+      - key: DB_PASSWORD
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: DB_PASSWORD
-      - fromService:
+      - key: DB_DATABASE
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: DB_DATABASE
-      - fromService:
+      - key: MONGO_URI
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MONGO_URI
-      - fromService:
+      - key: REDIS_HOST
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: REDIS_HOST
-      - fromService:
+      - key: REDIS_PORT
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: REDIS_PORT
-      - fromService:
+      - key: REDIS_PASSWORD
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: REDIS_PASSWORD
-      - fromService:
+      - key: MAIL_HOST
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MAIL_HOST
-      - fromService:
+      - key: MAIL_PORT
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MAIL_PORT
-      - fromService:
+      - key: MAIL_USER
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MAIL_USER
-      - fromService:
+      - key: MAIL_PASSWORD
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MAIL_PASSWORD
-      - fromService:
+      - key: MAIL_FROM
+        fromService:
           type: web
           name: udu-ecommerce-api
           envVarKey: MAIL_FROM
