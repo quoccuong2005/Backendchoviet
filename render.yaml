@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install --include=dev && npm run build
-    startCommand: node dist/main
+    startCommand: node dist/src/main
     healthCheckPath: /api/v1/docs
     autoDeploy: true
     envVars:
