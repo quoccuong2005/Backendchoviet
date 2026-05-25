@@ -2,7 +2,7 @@
 
 Tài liệu này tổng hợp và phân tích kiến trúc phần mềm, các mẫu kiến trúc và mẫu thiết kế đang được áp dụng trực tiếp trong source code của dự án, nhằm phục vụ cho mục đích đối chiếu và kiểm tra tính đáp ứng đối với yêu cầu của bài tập lớn.
 
-**Cập nhật lần cuối:** 2026-05-11 | **NestJS:** 11.0.1 | **TypeScript:** 5.7.3
+**Cập nhật lần cuối:** 2026-05-15 | **NestJS:** 11.0.1 | **TypeScript:** 5.7.3
 
 ---
 
@@ -97,32 +97,175 @@ Mặc dù tổng thể là Monolith, bên trong dự án kết hợp các mẫu 
 4. **State Machine (Máy Trạng Thái)**
    - **📌 Minh chứng**: `src/features/orders/utils/order-state-machine.ts`. Đơn hàng có các trạng thái xác định (PENDING → CONFIRMED → SHIPPING → DELIVERED / CANCELLED) với transition rules nghiêm ngặt. Service không thể nhảy trạng thái tùy tiện.
 
+5. **Template Method (Phương Thức Khuôn Mẫu)**
+   - **Giải thích**: Lớp cha định nghĩa khung thuật toán (CRUD generic), lớp con kế thừa và override hook method theo nghiệp vụ riêng.
+   - **📌 Minh chứng**:
+     - `src/shared/base/base.abstract.repository.ts:18-69` — `BaseRepositoryAbstract<T>` cung cấp `create()`, `findOneById()`, `findAll()`, `update()`, `softDelete()`.
+     - `src/shared/base/base.abstract.service.ts:9-40` — `BaseServiceAbstract<T>` delegate xuống repository.
+     - `src/features/orders/orders.repository.ts:10-12` — `OrdersRepository extends BaseRepositoryAbstract` và bổ sung `findByUser()`, `findOneByIdWithItems()`, `findAllWithFilters()`.
+
+6. **Adapter (Bộ Chuyển Đổi)**
+   - **Giải thích**: Bọc SDK của bên thứ ba thành interface nội bộ thuần Nest — đổi provider chỉ cần sửa Adapter.
+   - **📌 Minh chứng**:
+     - `src/core/cloudinary/cloudinary.service.ts:1-32` — bọc `cloudinary.v2.uploader.upload_stream()` thành `uploadImage()` / `deleteImage()`.
+     - `src/core/cloudinary/cloudinary.provider.ts:4-14` — `useFactory` adapt config từ `ConfigService` sang Cloudinary SDK config.
+     - `src/features/payments/vnpay.service.ts` — adapt giao thức VNPay (build URL + checksum HMAC-SHA512) thành method `createPaymentUrl()`, `verifyReturn()`.
+     - `src/shared/email/email.service.ts` — Nodemailer + EJS template render bọc thành `sendOrderConfirmation()`, `sendOtp()`.
+
+7. **Proxy (Ủy Quyền)**
+   - **Giải thích**: Interceptor đóng vai trò proxy bọc response stream, biến đổi đầu ra trước khi đến client.
+   - **📌 Minh chứng**: `src/shared/interceptors/response-transform.interceptor.ts:19-40` — implement `NestInterceptor`, wrap response thành `{statusCode, message, data}` envelope.
+
+8. **Builder (Người Xây Dựng)**
+   - **Giải thích**: TypeORM QueryBuilder dạng fluent API, gọi `.where().orderBy().skip().take()` chain động theo filter DTO.
+   - **📌 Minh chứng**:
+     - `src/features/orders/orders.repository.ts:50-76` — `findAllWithFilters()` build query động từ `FilterOrderDto`.
+     - `src/features/products/categories.repository.ts:28-50` — `createQueryBuilder('category').addOrderBy().skip().take().getManyAndCount()`.
+     - `src/shared/dto/pagination.dto.ts:5-21` — `PaginationDto` có computed `get skip()` (builder-like transformation).
+
+9. **Composite (Kết Hợp)**
+   - **Giải thích**: Cấu trúc cây cha-con, mỗi nút có thể chứa nhiều nút con cùng kiểu.
+   - **📌 Minh chứng**:
+     - `src/features/products/entities/category.entity.ts:16-17` — `Category` `@OneToMany` → `ProductLine[]`.
+     - `src/features/products/entities/product-line.entity.ts:45-46` — `ProductLine` `@OneToMany` → `Product[]`.
+     - Hình thành tree `Category → ProductLine → Product`.
+
+10. **Data Mapper / DTO**
+    - **Giải thích**: DTO tách input/output khỏi entity; `@Exclude()` lọc field nhạy cảm khi serialize.
+    - **📌 Minh chứng**:
+      - `src/shared/dto/base-response.dto.ts:1-11` — envelope DTO chuẩn hóa response.
+      - `src/features/products/dto/create-product.dto.ts:1-58` — input DTO validate + transform.
+      - `src/features/admins/entities/admin.entity.ts:17-18` — `@Exclude()` ẩn `password` khi gửi ra client (qua `ClassSerializerInterceptor`).
+
+11. **Producer-Consumer (Hàng Đợi Tác Vụ)**
+    - **Giải thích**: Service đóng vai trò Producer đẩy job vào BullMQ queue (Redis); Worker process riêng đóng vai trò Consumer xử lý async — decoupled hoàn toàn về thời gian và tiến trình.
+    - **📌 Minh chứng**:
+      - `src/features/orders/orders.service.ts:226-254` — `emailOrderQueue.add(job, payload, {attempts: 3, backoff: exponential})`.
+      - `src/workers/email-order.worker.ts:19-39` — Worker lắng nghe queue `EMAIL_ORDER`, dispatch theo `job.name`.
+      - `src/shared/constants/queue.constant.ts:1-6` — định nghĩa queue `EMAIL_OTP`, `EMAIL_ORDER`.
+
+12. **Command (Mệnh Lệnh) — qua BullMQ Job**
+    - **Giải thích**: Mỗi job BullMQ là một command đóng gói `name + payload`; Consumer dispatch theo tên command (giống Command Dispatcher).
+    - **📌 Minh chứng**: `src/workers/email-order.worker.ts:19-39` — `switch(job.name)` xử lý `ORDER_CONFIRMATION_JOB` / `PAYMENT_SUCCESS_JOB`.
+
+13. **Mediator (Trung Gian Pub-Sub)**
+    - **Giải thích**: `EventEmitter2` là trung tâm trung gian giải khớp các module — module A emit event, các module B/C/D listen, không gọi trực tiếp lẫn nhau.
+    - **📌 Minh chứng**:
+      - `src/shared/constants/events.constant.ts:1-31` — khai báo 12+ event types.
+      - `src/features/orders/orders.service.ts:193-197` — emit `ORDER_PLACED`.
+      - `src/features/notifications/notifications.listener.ts:40-98` — `@OnEvent()` bắt 5 events khác nhau, fire-and-forget.
+
+14. **Memento (Snapshot Trạng Thái)**
+    - **Giải thích**: Khi tạo đơn, sao chép giá trị địa chỉ và thông tin sản phẩm vào `Order` / `OrderItem` thay vì FK — bảo toàn trạng thái tại thời điểm checkout dù dữ liệu gốc thay đổi sau này.
+    - **📌 Minh chứng**:
+      - `src/features/orders/entities/order.entity.ts:29-46` — Order lưu trực tiếp `recipient_name`, `phone`, `province`, `district`, `ward`, `street` (không FK Address).
+      - `src/features/orders/entities/order-item.entity.ts:26-40` — OrderItem snapshot `product_name`, `sku`, `unit_price`.
+      - `src/features/orders/orders.service.ts:125-175` — `createOrder()` copy dữ liệu vào columns.
+
+15. **Specification / Query Object**
+    - **Giải thích**: DTO encapsulate tiêu chí filter, Repository biến thành WHERE clause động.
+    - **📌 Minh chứng**:
+      - `src/features/orders/dto/filter-order.dto.ts:18-50` — `FilterOrderDto` (status, user_id, sort, order).
+      - `src/features/orders/orders.repository.ts:50-76` — đọc DTO → build `andWhere()` từng nhánh.
+
+16. **Iterator / Pagination**
+    - **Giải thích**: Offset-limit pagination util tính `total_pages`, `has_next`, `has_prev` cho client lặp duyệt trang.
+    - **📌 Minh chứng**:
+      - `src/shared/utils/pagination.util.ts:18-37` — `buildPaginationResponse()`.
+      - `src/features/orders/orders.repository.ts:71` — `query.skip(filters.skip).take(filters.limit)`.
+
+17. **Retry / Backoff (Resilience)**
+    - **Giải thích**: BullMQ job config retry 3 lần với exponential backoff tránh dồn dập external service khi lỗi tạm thời.
+    - **📌 Minh chứng**:
+      - `src/features/orders/orders.service.ts:249-253` — `{attempts: 3, backoff: {type:'exponential', delay:1000}}`.
+      - `src/features/auth/auth.service.ts:204-206` — config tương tự cho OTP email.
+
+18. **Pessimistic Lock (Đồng Bộ Tương Tranh)**
+    - **Giải thích**: Khi nhiều user collect voucher cùng lúc, dùng MySQL transaction + `setLock('pessimistic_write')` kết hợp Redis lock key TTL 30s để khoá row, tránh oversell.
+    - **📌 Minh chứng**:
+      - `src/features/vouchers/vouchers.service.ts:129-150` — `dataSource.transaction()` + `setLock('pessimistic_write')` trước khi check `collected_count`.
+      - `src/shared/constants/redis-keys.constant.ts:20-21` — `VOUCHER_LOCK(voucherId)`, TTL 30s.
+
+19. **Idempotency / Rate Limit qua Redis Counter**
+    - **Giải thích**: OTP resend bị giới hạn 1 phút/lần, attempts đếm trong 5 phút — ngăn brute-force và lạm dụng.
+    - **📌 Minh chứng**:
+      - `src/shared/constants/redis-keys.constant.ts:5-6` — `EMAIL_OTP_ATTEMPTS` (5 min), `EMAIL_OTP_RESEND` (1 min).
+      - `src/features/auth/auth.service.ts:145-223` — `incrementOtpAttempts()` chặn khi vượt `MAX_ATTEMPTS`.
+
+---
+
+## III-bis. Các Mẫu Kiến Trúc Bổ Sung (Bổ sung sau khi scout)
+
+1. **Polyglot Persistence (Đa Loại Lưu Trữ)**
+   - **Giải thích**: Mỗi loại dữ liệu được phân bổ đúng store: giao dịch → MySQL, audit log/contents → MongoDB, session/cart/counter → Redis.
+   - **📌 Minh chứng**: `src/core/database/mysql.module.ts:1-24`, `mongo.module.ts:1-16`, `redis.module.ts:1-27`.
+
+2. **Event-Driven Architecture (Trong-Tiến-Trình + Liên-Tiến-Trình)**
+   - **Giải thích**: Hai tầng event — EventEmitter2 cho domain event trong tiến trình; BullMQ qua Redis queue cho job liên tiến trình (worker riêng).
+   - **📌 Minh chứng**: `src/shared/constants/events.constant.ts:1-31`, `src/workers/all.worker.ts:1-74`.
+
+3. **Background Job / Worker Process**
+   - **Giải thích**: `src/workers/` chạy như Node process độc lập, không chia tài nguyên CPU/memory với main API server.
+   - **📌 Minh chứng**: `src/workers/all.worker.ts`, `email-order.worker.ts`, `email-otp.worker.ts`.
+
+4. **Cache-Aside**
+   - **Giải thích**: Đọc Redis trước, miss → DB → ghi lại Redis; voucher remaining count, hot counter view/sold đều theo mẫu này.
+   - **📌 Minh chứng**: `src/features/vouchers/vouchers.service.ts:152-158`, `src/core/cache/cache.service.ts`.
+
+5. **Sliding Window TTL Session**
+   - **Giải thích**: Mỗi request hợp lệ gia hạn TTL session trong Redis — user active không bị logout.
+   - **📌 Minh chứng**: `src/shared/guards/session-auth.guard.ts:55-62` — `await expire(session_key, REDIS_TTL.SESSION)`.
+
+6. **Hexagonal-lite / Ports & Adapters qua String Token DI**
+   - **Giải thích**: Service inject `@Inject('XxxRepositoryInterface')` thay vì concrete class → cho phép swap implementation (mock test, đổi DB) mà không sửa service.
+   - **📌 Minh chứng**: `src/features/vouchers/vouchers.module.ts:28-36` — `{provide: 'VouchersRepositoryInterface', useClass: VouchersRepository}`; `src/features/vouchers/vouchers.service.ts:25-26` — `@Inject('VouchersRepositoryInterface')`.
+
+7. **API Versioning (URI-Based)**
+   - **Giải thích**: `enableVersioning({type: VersioningType.URI, defaultVersion: '1'})` — route mặc định `/api/v1/*`, hỗ trợ `@Version('2')` cho breaking change tương lai.
+   - **📌 Minh chứng**: `src/main.ts:51-55`.
+
+8. **Real-Time Push qua SSE Gateway**
+   - **Giải thích**: `NotificationsGateway` duy trì `Map<userId, Subject[]>` in-memory; listener emit → `subject.next()` → SSE stream tới browser. (Single-node only).
+   - **📌 Minh chứng**: `src/features/notifications/notifications.sse.controller.ts:39-53`, `notifications.gateway.ts`.
+
+9. **Scheduled Job / Cron**
+   - **Giải thích**: `@Cron()` chạy task định kỳ (đánh dấu voucher hết hạn 00:00 mỗi ngày, đồng bộ hot counter mỗi 30 phút).
+   - **📌 Minh chứng**: `src/features/cron/voucher-expiry.cron.ts:16` — `@Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)`.
+
+10. **Soft-Delete Universal**
+    - **Giải thích**: Mọi entity kế thừa `BaseEntity` đều có `deleted_at` + `is_deleted` — repository CRUD generic mặc định filter `is_deleted: 0`.
+    - **📌 Minh chứng**: `src/shared/base/base.entity.ts:36-37` — `@DeleteDateColumn() deleted_at`; `src/shared/base/base.abstract.repository.ts` filter mặc định.
+
+11. **Response Envelope**
+    - **Giải thích**: Mọi response API đều được wrap thành `{statusCode, message, data}` qua interceptor global — frontend nhận format thống nhất.
+    - **📌 Minh chứng**: `src/shared/interceptors/response-transform.interceptor.ts:19-40`.
+
 ---
 
 ## IV. Thực Trạng Features (Feature Inventory)
 
 ### Đã triển khai đầy đủ (9 modules)
 
-| Module | Path | Nội dung chính |
-|--------|------|----------------|
-| **Users** | `src/features/users/` | CRUD user, đổi mật khẩu, profile |
-| **Auth** | `src/features/auth/` | Đăng nhập/đăng ký, tạo session Redis |
-| **Admins** | `src/features/admins/` | Quản lý admin (tách biệt với Users) |
-| **Products** | `src/features/products/` | Sản phẩm, danh mục, biến thể (ProductLine), hình ảnh Cloudinary |
-| **Cart** | `src/features/cart/` | Giỏ hàng Redis Hash, TTL 30 ngày |
-| **Orders** | `src/features/orders/` | Đặt hàng, State Machine, admin order management |
-| **Addresses** | `src/features/addresses/` | Địa chỉ giao hàng CRUD |
-| **Payments** | `src/features/payments/` | Tích hợp VNPay (sandbox) |
-| **Roles & Permissions** | `src/features/roles/`, `src/features/permissions/` | RBAC đầy đủ — entity, repo, service, guard |
+| Module                  | Path                                               | Nội dung chính                                                  |
+| ----------------------- | -------------------------------------------------- | --------------------------------------------------------------- |
+| **Users**               | `src/features/users/`                              | CRUD user, đổi mật khẩu, profile                                |
+| **Auth**                | `src/features/auth/`                               | Đăng nhập/đăng ký, tạo session Redis                            |
+| **Admins**              | `src/features/admins/`                             | Quản lý admin (tách biệt với Users)                             |
+| **Products**            | `src/features/products/`                           | Sản phẩm, danh mục, biến thể (ProductLine), hình ảnh Cloudinary |
+| **Cart**                | `src/features/cart/`                               | Giỏ hàng Redis Hash, TTL 30 ngày                                |
+| **Orders**              | `src/features/orders/`                             | Đặt hàng, State Machine, admin order management                 |
+| **Addresses**           | `src/features/addresses/`                          | Địa chỉ giao hàng CRUD                                          |
+| **Payments**            | `src/features/payments/`                           | Tích hợp VNPay (sandbox)                                        |
+| **Roles & Permissions** | `src/features/roles/`, `src/features/permissions/` | RBAC đầy đủ — entity, repo, service, guard                      |
 
 ### Đã tạo skeleton, chưa triển khai (5 modules)
 
-| Module | Path | Kế hoạch |
-|--------|------|-----------|
+| Module       | Path                     | Kế hoạch                                          |
+| ------------ | ------------------------ | ------------------------------------------------- |
 | **Vouchers** | `src/features/vouchers/` | Mã giảm giá, atomic Redis để tránh race condition |
-| **Reviews** | `src/features/reviews/` | Đánh giá sản phẩm (MongoDB) |
-| **Returns** | `src/features/returns/` | Quy trình hoàn trả hàng |
-| **Cron** | `src/features/cron/` | Đồng bộ hot counters Redis → MySQL mỗi 30 phút |
+| **Reviews**  | `src/features/reviews/`  | Đánh giá sản phẩm (MongoDB)                       |
+| **Returns**  | `src/features/returns/`  | Quy trình hoàn trả hàng                           |
+| **Cron**     | `src/features/cron/`     | Đồng bộ hot counters Redis → MySQL mỗi 30 phút    |
 
 ---
 
@@ -141,6 +284,7 @@ Request tiếp theo:
 ```
 
 **Guards phân cấp:**
+
 ```
 SessionAuthGuard        → Validate user session (src/shared/guards/session-auth.guard.ts)
 AdminSessionAuthGuard   → Validate admin session (src/shared/guards/admin-session-auth.guard.ts)
@@ -165,14 +309,14 @@ Lưu: Order audit trail (append-only logs) — ghi qua EventEmitter2 (eventual c
 
 ### Redis 7 (ioredis) — Cache & Temporary Data
 
-| Key Pattern | Mục đích | TTL |
-|-------------|----------|-----|
-| `session:{sessionId}` | User session | Configurable |
-| `admin_session:{sessionId}` | Admin session | Configurable |
-| `cart:{userId}` | Giỏ hàng (Redis Hash) | 30 ngày |
-| `products:view_count:*` | Hot view counter | 30 phút sync |
-| `orders:total_sold:*` | Hot sold counter | 30 phút sync |
-| Generic KV | Cache API response | Per-use |
+| Key Pattern                 | Mục đích              | TTL          |
+| --------------------------- | --------------------- | ------------ |
+| `session:{sessionId}`       | User session          | Configurable |
+| `admin_session:{sessionId}` | Admin session         | Configurable |
+| `cart:{userId}`             | Giỏ hàng (Redis Hash) | 30 ngày      |
+| `products:view_count:*`     | Hot view counter      | 30 phút sync |
+| `orders:total_sold:*`       | Hot sold counter      | 30 phút sync |
+| Generic KV                  | Cache API response    | Per-use      |
 
 ---
 
