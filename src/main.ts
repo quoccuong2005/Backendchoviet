@@ -56,9 +56,9 @@ async function bootstrap() {
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
+      whitelist: true, // Loại bỏ các thuộc tính không được định nghĩa trong DTO
+      forbidNonWhitelisted: true, // Ném lỗi nếu có thuộc tính không được định nghĩa trong DTO
+      transform: true, // Tự động chuyển đổi payload thành các kiểu dữ liệu được định nghĩa trong DTO
     }),
   );
 

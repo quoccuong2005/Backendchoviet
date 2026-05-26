@@ -3,186 +3,352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= success ? 'Thanh toán thành công' : 'Thanh toán thất bại' %></title>
+  <title><%= success ? 'Thanh toán thành công' : 'Thanh toán thất bại' %> · UDU</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --border: #E7E5E4;
+      --border-strong: #D6D3D1;
+      --text-primary: #0C0A09;
+      --text-secondary: #57534E;
+      --text-muted: #A8A29E;
+      --accent: <%= success ? '#15803D' : '#B91C1C' %>;
+      --accent-soft: <%= success ? '#F0FDF4' : '#FEF2F2' %>;
+      --accent-border: <%= success ? '#BBF7D0' : '#FECACA' %>;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 32px -8px rgba(0,0,0,0.08);
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: <%= success ? 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%)' : 'linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%)' %>;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      font-feature-settings: 'cv11', 'ss01';
+      -webkit-font-smoothing: antialiased;
     }
 
     .card {
-      background: white;
-      border-radius: 20px;
-      padding: 48px 40px;
-      max-width: 480px;
-      width: 90%;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 460px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    .icon {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
+    .card-header {
+      padding: 40px 40px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-line {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin: 0 auto 24px;
-      font-size: 36px;
-      background: <%= success ? '#e8f5e9' : '#fce4ec' %>;
-    }
-
-    h1 {
-      font-size: 24px;
-      font-weight: 700;
-      color: <%= success ? '#2e7d32' : '#c62828' %>;
-      margin-bottom: 8px;
-    }
-
-    .subtitle {
-      color: #757575;
-      font-size: 15px;
-      margin-bottom: 32px;
-    }
-
-    .info-box {
-      background: #f8f9fa;
-      border-radius: 12px;
-      padding: 20px;
-      text-align: left;
-      margin-bottom: 28px;
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid #eeeeee;
-      font-size: 14px;
-    }
-
-    .info-row:last-child { border-bottom: none; }
-
-    .info-label { color: #9e9e9e; }
-
-    .info-value {
-      font-weight: 600;
-      color: #212121;
-    }
-
-    .amount {
-      font-size: 16px;
-      color: <%= success ? '#2e7d32' : '#c62828' %>;
-    }
-
-    <% if (!valid) { %>
-    .alert {
-      background: #fff3e0;
-      border: 1px solid #ffcc80;
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: #e65100;
-      margin-bottom: 24px;
-    }
-    <% } %>
-
-    .countdown {
-      font-size: 13px;
-      color: #9e9e9e;
+      gap: 12px;
       margin-bottom: 20px;
     }
 
-    .countdown span {
-      font-weight: 700;
-      color: <%= success ? '#2e7d32' : '#c62828' %>;
+    .status-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .btn {
-      display: inline-block;
-      padding: 14px 32px;
-      border-radius: 12px;
-      font-size: 15px;
+    .status-dot svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .status-label {
+      font-size: 12px;
       font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      background: <%= success ? '#43a047' : '#e53935' %>;
-      color: white;
-      width: 100%;
-      transition: opacity 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
     }
 
-    .btn:hover { opacity: 0.88; }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
 
-    .progress-bar {
-      height: 4px;
-      border-radius: 2px;
-      background: #eeeeee;
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .amount-block {
+      padding: 28px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .amount-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .amount-value {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .amount-value .currency {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .details {
+      padding: 24px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+
+    .detail-row + .detail-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .detail-value {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-value.mono {
+      font-family: 'SF Mono', Menlo, Monaco, 'Roboto Mono', monospace;
+      font-size: 12px;
+    }
+
+    .alert {
+      margin: 0 40px;
+      margin-top: 24px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .alert svg {
+      width: 16px;
+      height: 16px;
+      stroke: var(--warn);
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .alert-text {
+      font-size: 13px;
+      color: var(--warn);
+      line-height: 1.5;
+    }
+
+    .footer {
+      padding: 24px 40px 32px;
+    }
+
+    .progress-track {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
       overflow: hidden;
       margin-bottom: 16px;
     }
 
     .progress-fill {
       height: 100%;
-      background: <%= success ? '#43a047' : '#e53935' %>;
       width: 100%;
-      transition: width linear;
+      background: var(--accent);
+      transform-origin: left;
+    }
+
+    .countdown {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    .countdown strong {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      background: var(--text-primary);
+      color: var(--surface);
+      border: 1px solid var(--text-primary);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+      letter-spacing: -0.005em;
+    }
+
+    .btn:hover {
+      opacity: 0.88;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      .card-header, .amount-block, .details, .footer { padding-left: 24px; padding-right: 24px; }
+      .alert { margin-left: 24px; margin-right: 24px; }
+      h1 { font-size: 20px; }
+      .amount-value { font-size: 28px; }
     }
   </style>
 </head>
 <body>
-  <div class="card">
+  <main class="card" role="main">
+    <header class="card-header">
+      <div class="status-line">
+        <span class="status-dot" aria-hidden="true">
+          <% if (success) { %>
+            <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"></polyline></svg>
+          <% } else { %>
+            <svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+          <% } %>
+        </span>
+        <span class="status-label">
+          <%= success ? 'Đã thanh toán' : 'Không thành công' %>
+        </span>
+      </div>
 
-    <div class="icon">
-      <%= success ? '✅' : '❌' %>
-    </div>
-
-    <h1><%= success ? 'Thanh toán thành công!' : 'Thanh toán thất bại' %></h1>
-    <p class="subtitle"><%= message %></p>
+      <h1><%= success ? 'Giao dịch hoàn tất' : 'Giao dịch bị từ chối' %></h1>
+      <p class="subtitle"><%= message %></p>
+    </header>
 
     <% if (!valid) { %>
-    <div class="alert">⚠️ Chữ ký không hợp lệ — kết quả này không được xác nhận</div>
+    <div class="alert" role="alert">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 9v4M12 17h.01M10.29 3.86l-8.18 14.18A2 2 0 0 0 3.83 21h16.34a2 2 0 0 0 1.72-2.96L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+      </svg>
+      <span class="alert-text">Chữ ký không hợp lệ — kết quả này chưa được xác thực với hệ thống VNPay.</span>
+    </div>
     <% } %>
 
-    <div class="info-box">
-      <% if (orderId) { %>
-      <div class="info-row">
-        <span class="info-label">Mã đơn hàng</span>
-        <span class="info-value">#<%= orderId %></span>
+    <% if (amount) { %>
+    <section class="amount-block" aria-label="Số tiền giao dịch">
+      <div class="amount-label">Số tiền</div>
+      <div class="amount-value">
+        <%= amount.toLocaleString('vi-VN') %><span class="currency">VND</span>
       </div>
-      <% } %>
-      <% if (amount) { %>
-      <div class="info-row">
-        <span class="info-label">Số tiền</span>
-        <span class="info-value amount">
-          <%= amount.toLocaleString('vi-VN') %>đ
-        </span>
+    </section>
+    <% } %>
+
+    <section class="details" aria-label="Chi tiết giao dịch">
+      <% if (orderId) { %>
+      <div class="detail-row">
+        <span class="detail-label">Mã đơn hàng</span>
+        <span class="detail-value mono">#<%= orderId %></span>
       </div>
       <% } %>
       <% if (transactionNo) { %>
-      <div class="info-row">
-        <span class="info-label">Mã giao dịch</span>
-        <span class="info-value"><%= transactionNo %></span>
+      <div class="detail-row">
+        <span class="detail-label">Mã giao dịch</span>
+        <span class="detail-value mono"><%= transactionNo %></span>
       </div>
       <% } %>
       <% if (bankCode) { %>
-      <div class="info-row">
-        <span class="info-label">Ngân hàng</span>
-        <span class="info-value"><%= bankCode %></span>
+      <div class="detail-row">
+        <span class="detail-label">Ngân hàng</span>
+        <span class="detail-value"><%= bankCode %></span>
       </div>
       <% } %>
       <% if (payDate) { %>
-      <div class="info-row">
-        <span class="info-label">Thời gian</span>
-        <span class="info-value">
+      <div class="detail-row">
+        <span class="detail-label">Thời gian</span>
+        <span class="detail-value">
           <%
             const d = payDate;
             const fmt = d.length === 14
@@ -193,46 +359,53 @@
         </span>
       </div>
       <% } %>
-      <div class="info-row">
-        <span class="info-label">Mã phản hồi</span>
-        <span class="info-value"><%= responseCode %></span>
+      <div class="detail-row">
+        <span class="detail-label">Mã phản hồi</span>
+        <span class="detail-value mono"><%= responseCode %></span>
       </div>
-    </div>
+    </section>
 
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
+    <footer class="footer">
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="countdown" aria-live="polite">
+        Chuyển hướng sau <strong id="counter"><%= redirectDelay %></strong> giây
+      </p>
 
-    <p class="countdown">
-      Tự động chuyển hướng sau <span id="counter"><%= redirectDelay %></span> giây...
-    </p>
+      <a class="btn" href="<%= redirectUrl %>">
+        <span><%= success ? 'Xem chi tiết đơn hàng' : 'Quay lại trang chủ' %></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </a>
 
-    <a class="btn" href="<%= redirectUrl %>">
-      <%= success ? '🛍️ Xem đơn hàng' : '🔄 Quay lại' %>
-    </a>
-
-  </div>
+      <p class="brand">UDU · Powered by VNPay</p>
+    </footer>
+  </main>
 
   <script>
-    const delay = <%= redirectDelay %>;
-    const url   = '<%= redirectUrl %>';
-    let remaining = delay;
+    (function () {
+      const delay = <%= redirectDelay %>;
+      const url = '<%= redirectUrl %>';
+      let remaining = delay;
 
-    const fill    = document.getElementById('progressFill');
-    const counter = document.getElementById('counter');
+      const fill = document.getElementById('progressFill');
+      const counter = document.getElementById('counter');
 
-    // Animate progress bar shrink
-    fill.style.transition = `width ${delay}s linear`;
-    requestAnimationFrame(() => { fill.style.width = '0%'; });
+      fill.style.transition = 'width ' + delay + 's linear';
+      requestAnimationFrame(function () { fill.style.width = '0%'; });
 
-    const timer = setInterval(() => {
-      remaining--;
-      counter.textContent = remaining;
-      if (remaining <= 0) {
-        clearInterval(timer);
-        window.location.href = url;
-      }
-    }, 1000);
+      const timer = setInterval(function () {
+        remaining--;
+        counter.textContent = remaining;
+        if (remaining <= 0) {
+          clearInterval(timer);
+          window.location.href = url;
+        }
+      }, 1000);
+    })();
   </script>
 </body>
 </html>
