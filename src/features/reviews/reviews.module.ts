@@ -6,6 +6,7 @@ import { ProductsModule } from '@/features/products/products.module';
 import { OrderItem } from '@/features/orders/entities/order-item.entity';
 import { SessionAuthGuard } from '@/shared/guards/session-auth.guard';
 import { AdminSessionAuthGuard } from '@/shared/guards/admin-session-auth.guard';
+import { PermissionGuard } from '@/shared/guards/permission.guard';
 import { Feedback, FeedbackSchema } from './entities/feedback.schema';
 import { ReviewsRepository } from './reviews.repository';
 import { ReviewsService } from './reviews.service';
@@ -27,6 +28,7 @@ import { ReviewsAdminController } from './reviews.admin.controller';
     { provide: 'ReviewsRepositoryInterface', useClass: ReviewsRepository },
     SessionAuthGuard,
     AdminSessionAuthGuard,
+    PermissionGuard,
   ],
   exports: [ReviewsService],
 })

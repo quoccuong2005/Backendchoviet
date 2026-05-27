@@ -111,6 +111,36 @@ export async function initSeed(dataSource: DataSource) {
       module: 'Roles',
       description: 'Assign or update permissions for role',
     },
+    // Admins
+    {
+      name: 'View Admins',
+      api_path: '/admins',
+      method: 'GET',
+      module: 'Admins',
+      description: 'List admins (with optional role filter and search)',
+    },
+    {
+      name: 'View Admin Detail',
+      api_path: '/admins/:id',
+      method: 'GET',
+      module: 'Admins',
+      description: 'Get admin detail with role and permissions',
+    },
+    {
+      name: 'Assign Role to Admin',
+      api_path: '/admins/:id/role',
+      method: 'PATCH',
+      module: 'Admins',
+      description: 'Assign or remove role of an admin',
+    },
+    // Reviews / Feedbacks (Admin)
+    {
+      name: 'View All Feedbacks',
+      api_path: '/admin/reviews',
+      method: 'GET',
+      module: 'Reviews',
+      description: 'List all customer feedbacks with filters',
+    },
     // Orders (Admin)
     {
       name: 'View Orders',

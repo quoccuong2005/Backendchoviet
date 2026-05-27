@@ -14,6 +14,7 @@ import { OrderItem } from '@/features/orders/entities/order-item.entity';
 import { ProductLinesService } from '@/features/products/product-lines.service';
 import { CreateFeedbackDto } from './dto/create-feedback.dto';
 import { FilterFeedbackDto } from './dto/filter-feedback.dto';
+import { FindAllFeedbackDto } from './dto/find-all-feedback.dto';
 import { ReplyFeedbackDto } from './dto/reply-feedback.dto';
 import type { ReviewsRepositoryInterface } from './interfaces/reviews.repository.interface';
 import { Feedback, FeedbackDocument } from './entities/feedback.schema';
@@ -119,6 +120,18 @@ export class ReviewsService {
 
   async getMyFeedbacks(userId: number) {
     return this.reviewsRepository.findByUser(userId);
+  }
+
+  async getAllFeedbacksForAdmin(filters: FindAllFeedbackDto): Promise<{
+    items: FeedbackPublic[];
+    count: number;
+  }> {
+    const { data, total } =
+      await this.reviewsRepository.findAllForAdmin(filters);
+    return {
+      items: data.map((f) => this.toPublic(f)),
+      count: total,
+    };
   }
 
   async checkFeedbackByOrderItem(userId: number, orderItemId: number) {

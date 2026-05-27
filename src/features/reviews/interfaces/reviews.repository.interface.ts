@@ -1,5 +1,6 @@
 import { Feedback, FeedbackDocument } from '../entities/feedback.schema';
 import { FilterFeedbackDto } from '../dto/filter-feedback.dto';
+import { FindAllFeedbackDto } from '../dto/find-all-feedback.dto';
 
 export interface ReviewsRepositoryInterface {
   create(data: Partial<Feedback>): Promise<FeedbackDocument>;
@@ -14,6 +15,10 @@ export interface ReviewsRepositoryInterface {
   ): Promise<{ data: Feedback[]; total: number }>;
 
   findByUser(userId: number): Promise<Feedback[]>;
+
+  findAllForAdmin(
+    filters: FindAllFeedbackDto,
+  ): Promise<{ data: Feedback[]; total: number }>;
 
   pushReply(
     id: string,
